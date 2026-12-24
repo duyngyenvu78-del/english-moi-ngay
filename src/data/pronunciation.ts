@@ -1,0 +1,52 @@
+export const IPA: { symbol: string; words: string; tip: string }[] = [
+  { symbol: "iː", words: "sheep, see", tip: "Dài, cười rộng miệng." },
+  { symbol: "ɪ", words: "ship, sit", tip: "Ngắn, miệng thả lỏng." },
+  { symbol: "e", words: "bed, pen", tip: "Gần “e” tiếng Việt." },
+  { symbol: "æ", words: "bad, cat", tip: "Há to, lai giữa a và e." },
+  { symbol: "ʌ", words: "cup, love", tip: "“Ă” ngắn gọn." },
+  { symbol: "ɑː", words: "car, father", tip: "“A” dài, sâu trong họng." },
+  { symbol: "ʊ", words: "book, good", tip: "“U” ngắn, môi hơi tròn." },
+  { symbol: "uː", words: "food, blue", tip: "“U” dài, môi chu." },
+  { symbol: "ə", words: "about, teacher", tip: "Âm schwa: lướt nhẹ, không nhấn." },
+  { symbol: "ɜː", words: "bird, work", tip: "“Ơ” dài, cong lưỡi (US)." },
+  { symbol: "eɪ", words: "day, make", tip: "Trượt từ e sang i." },
+  { symbol: "oʊ", words: "go, home", tip: "Trượt từ ơ sang u." },
+  { symbol: "θ", words: "think, bath", tip: "Lưỡi giữa hai răng, thổi hơi." },
+  { symbol: "ð", words: "this, mother", tip: "Như /θ/ nhưng rung cổ." },
+  { symbol: "ʃ", words: "she, wash", tip: "Môi tròn, như “suỵt”." },
+  { symbol: "ʒ", words: "vision, usual", tip: "Như /ʃ/ có rung cổ." },
+  { symbol: "tʃ", words: "cheap, watch", tip: "“Ch” bật mạnh." },
+  { symbol: "dʒ", words: "job, age", tip: "“Ch” rung cổ." },
+  { symbol: "r", words: "red, very", tip: "Cong lưỡi, không chạm vòm." },
+  { symbol: "ŋ", words: "sing, long", tip: "“Ng”, đừng bật /g/ cuối." },
+];
+
+export const LINKING: { title: string; rule: string; examples: [written: string, sounds: string][] }[] = [
+  { title: "Phụ âm + Nguyên âm", rule: "Phụ âm cuối nối sang nguyên âm đầu từ sau.", examples: [["pick it up", "pi-ki-tup"], ["an apple", "a-napple"], ["turn off", "tur-noff"]] },
+  { title: "Nguyên âm + Nguyên âm", rule: "Chèn /w/ sau u, o; chèn /j/ sau i, e.", examples: [["go out", "go-wout"], ["I am", "I-yam"], ["do it", "do-wit"]] },
+  { title: "Flap T (Mỹ)", rule: "T giữa hai nguyên âm đọc như /d/ nhẹ.", examples: [["water", "wa-der"], ["get it", "ge-dit"], ["a lot of", "a-lo-dəv"]] },
+  { title: "T/D + Y", rule: "/t/+/j/ → /tʃ/; /d/+/j/ → /dʒ/.", examples: [["don't you", "don-chu"], ["did you", "di-ju"], ["nice to meet you", "nice-ta-mee-chu"]] },
+  { title: "Nuốt âm T/D", rule: "T/D kẹp giữa phụ âm thường bị lược.", examples: [["next door", "nex-door"], ["last night", "las-night"], ["most people", "mos-people"]] },
+  { title: "Phụ âm trùng", rule: "Hai phụ âm giống nhau đọc một lần, kéo dài.", examples: [["bus stop", "bu-stop"], ["big girl", "bi-girl"], ["some more", "so-more"]] },
+  { title: "Dạng yếu", rule: "to, for, of, and… đọc lướt với schwa.", examples: [["cup of tea", "cup-pə-tea"], ["fish and chips", "fish-ən-chips"], ["for you", "fə-you"]] },
+  { title: "Rút gọn khẩu ngữ", rule: "Cụm quen được gộp khi nói nhanh.", examples: [["going to", "gonna"], ["want to", "wanna"], ["got to", "gotta"], ["kind of", "kinda"]] },
+];
+
+/** `say` is read aloud by TTS; the learner picks which option they heard or which sound applies. */
+export const SOUND_QUIZ: { question: string; say?: string; options: string[]; answer: number }[] = [
+  { question: "Bạn nghe từ nào?", say: "sheep", options: ["ship", "sheep"], answer: 1 },
+  { question: "Bạn nghe từ nào?", say: "ship", options: ["ship", "sheep"], answer: 0 },
+  { question: "Bạn nghe từ nào?", say: "bad", options: ["bed", "bad"], answer: 1 },
+  { question: "Bạn nghe từ nào?", say: "think", options: ["think", "sink", "tink"], answer: 0 },
+  { question: "Bạn nghe từ nào?", say: "light", options: ["right", "light", "night"], answer: 1 },
+  { question: "Bạn nghe từ nào?", say: "live", options: ["live", "leave"], answer: 0 },
+  { question: "Bạn nghe từ nào?", say: "walk", options: ["work", "walk"], answer: 1 },
+  { question: "Bạn nghe từ nào?", say: "rice", options: ["rice", "rise"], answer: 0 },
+  { question: "Âm “th” trong “this” là?", options: ["/θ/", "/ð/", "/d/"], answer: 1 },
+  { question: "Nguyên âm trong “cup” là?", options: ["/ʌ/", "/uː/", "/ʊ/"], answer: 0 },
+  { question: "Chữ nào câm trong “receipt”?", options: ["c", "p", "t"], answer: 1 },
+  { question: "“Did you” nói nhanh thành?", options: ["di-ju", "did-yu-u", "di-shu"], answer: 0 },
+  { question: "“Water” giọng Mỹ gần với?", options: ["wa-ter", "wa-der", "wa-ser"], answer: 1 },
+  { question: "Đuôi -ed trong “worked” đọc là?", options: ["/ɪd/", "/d/", "/t/"], answer: 2 },
+  { question: "Đuôi -ed trong “wanted” đọc là?", options: ["/ɪd/", "/d/", "/t/"], answer: 0 },
+];

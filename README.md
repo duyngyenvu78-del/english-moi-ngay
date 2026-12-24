@@ -1,0 +1,29 @@
+# English Studio
+
+PWA học tiếng Anh (Next.js App Router, TypeScript, Tailwind CSS).
+
+```bash
+npm install
+npm run dev                    # http://localhost:3000
+npm run build && npm start     # bản production (service worker chỉ bật ở đây)
+```
+
+## AI (Gemini)
+
+Thứ tự ưu tiên: key nhập ở tab Cá nhân → `NEXT_PUBLIC_GEMINI_API_KEY` → `GEMINI_API_KEY` qua `/api/chat` → chế độ Demo.
+
+- `NEXT_PUBLIC_*` bị nhúng vào JavaScript công khai: chỉ dùng khi chạy riêng cho mình.
+- `/api/chat` không có đăng nhập hay giới hạn lượt gọi. Trước khi đưa lên mạng với `GEMINI_API_KEY`, hãy thêm một trong hai.
+
+## Cài lên điện thoại
+
+Cần HTTPS (ví dụ deploy lên Vercel). Android/Chrome: menu → *Cài đặt ứng dụng*. iOS/Safari: Chia sẻ → *Thêm vào MH chính*.
+
+## Lưu ý
+
+- Dữ liệu nằm trong `localStorage` của từng trình duyệt; bản ghi âm giọng nói chỉ giữ đến khi tải lại trang.
+- Nhận diện giọng nói dùng Web Speech API: tốt trên Chrome/Edge/Safari, Firefox chưa hỗ trợ. Một số máy Android không cho ghi âm song song; khi đó tắt “Ghi âm giọng tôi”.
+
+## Cấu trúc
+
+`src/app` trang và API · `src/components` giao diện theo tab · `src/data` dữ liệu mẫu · `src/lib` lưu trữ, SRS, AI, giọng nói.
