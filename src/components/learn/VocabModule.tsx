@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, Card, Chips, CopyPrompt, Progress, SpeakButton } from "@/components/ui/kit";
 import { vocabPrompt } from "@/data/prompts";
+import { focusDay } from "@/lib/course";
 import { dayKey } from "@/lib/date";
 import { isMastered } from "@/lib/srs";
 import { updateSettings, useAppState } from "@/lib/storage";
@@ -17,12 +18,16 @@ const GOALS = [10, 20, 30, 50] as const;
 export function VocabModule() {
   const state = useAppState();
   const [filter, setFilter] = useState<DeckFilter>(() => ({ level: defaultLevel(state), topic: "all" }));
-  const [queue, setQueue] = useState<Word[] | null>(null);
+  const [queue, setQueue] = useState<{ words: Word[]; assigned: boolean } | null>(null);
   const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(20);
 
-  if (queue) return <Flashcards initial={queue} onExit={() => setQueue(null)} />;
+  if (queue) return <Flashcards initial={queue.words} assigned={queue.assigned} onExit={() => setQueue(null)} />;
+
+  const assignedIds = focusDay(state)?.day.content.words ?? [];
+  const assigned = assignedIds.flatMap((id) => allWords(state).filter((w) => w.id === id));
+  const unlearned = assigned.filter((w) => !state.srs[w.id]?.reviews);
 
   const session = buildSession(state, filter);
   const learnedToday = state.activity[dayKey()]?.newWords ?? 0;
@@ -34,6 +39,15 @@ export function VocabModule() {
 
   return (
     <div className="space-y-3">
+      {assigned.length > 0 && (
+        <Card className="space-y-2 border-indigo-200 bg-indigo-50">
+          <p className="font-bold">📌 Từ trong lịch hôm nay</p>
+          <p className="text-sm text-slate-600">{assigned.map((w) => w.word).join(" · ")}</p>
+          <Button className="w-full" onClick={() => setQueue({ words: unlearned.length ? unlearned : assigned, assigned: true })}>
+            {unlearned.length ? `Học ${unlearned.length} từ được giao` : `Ôn lại ${assigned.length} từ được giao`}
+          </Button>
+        </Card>
+      )}
       <Chips
         options={[{ value: "all", label: "Tất cả" }, ...LEVELS.map((l) => ({ value: l, label: l }))]}
         value={filter.level}
@@ -61,11 +75,11 @@ export function VocabModule() {
           Hôm nay {learnedToday}/{state.settings.dailyWords} từ mới · {session.due.length} từ đến hạn ôn · {unseen} từ chưa học trong bộ này
         </p>
         {session.queue.length > 0 ? (
-          <Button className="w-full" onClick={() => setQueue(session.queue)}>
+          <Button className="w-full" onClick={() => setQueue({ words: session.queue, assigned: false })}>
             Học flashcard ({session.queue.length} thẻ)
           </Button>
         ) : unseen > 0 ? (
-          <Button className="w-full" variant="soft" onClick={() => setQueue(buildSession(state, filter, 10).queue)}>
+          <Button className="w-full" variant="soft" onClick={() => setQueue({ words: buildSession(state, filter, 10).queue, assigned: false })}>
             Đã đạt mục tiêu 🎉 Học thêm {Math.min(10, unseen)} từ
           </Button>
         ) : (

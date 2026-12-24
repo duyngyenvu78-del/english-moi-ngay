@@ -3,27 +3,33 @@
 import { useRef, useState } from "react";
 import { Button, Chips } from "@/components/ui/kit";
 import { PASSAGES } from "@/data/speaking";
-import { markDone } from "@/lib/schedule";
+import { focusDay, markDone } from "@/lib/course";
+import { SENTENCES } from "@/data/conversations";
 import { speak } from "@/lib/speech";
 import { getState, useAppState } from "@/lib/storage";
 import { defaultLevel } from "@/lib/words";
 import { PronounceCard } from "../PronounceCard";
 
 export function ReadAloud() {
-  const { lastLesson } = useAppState();
+  const state = useAppState();
+  const { lastLesson } = state;
+  const focus = focusDay(state);
+  const planned = (focus?.day.content.sentences ?? []).map((i): [string, string] => [SENTENCES[i].en, SENTENCES[i].vi]);
+  const assigned = !!focus?.day.tasks.some((t) => t.kind === "read");
   const lessonSentences = (lastLesson?.items ?? []).map((i): [string, string] => [i.example || i.text, i.meaning]);
-  const [set, setSet] = useState(() => (lessonSentences.length ? "lesson" : defaultLevel(getState())));
+  const [set, setSet] = useState(() => (assigned ? "plan" : lessonSentences.length ? "lesson" : defaultLevel(getState())));
   const [index, setIndex] = useState(0);
   const [voice, setVoice] = useState(() => getState().settings.voice);
   const tried = useRef(new Set<string>());
 
-  const sentences = set === "lesson" ? lessonSentences : (PASSAGES.find((p) => p.level === set) ?? PASSAGES[0]).sentences;
+  const sentences = set === "plan" && planned.length ? planned : set === "lesson" && lessonSentences.length ? lessonSentences : (PASSAGES.find((p) => p.level === set) ?? PASSAGES[0]).sentences;
   const [text, vi] = sentences[Math.min(index, sentences.length - 1)];
 
   return (
     <>
       <Chips
         options={[
+          ...(planned.length ? [{ value: "plan", label: "📌 Trong lịch" }] : []),
           ...(lessonSentences.length ? [{ value: "lesson", label: "⭐ Bài vừa học" }] : []),
           ...PASSAGES.map((p) => ({ value: p.level as string, label: `${p.level} · ${p.title}` })),
         ]}

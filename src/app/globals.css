@@ -1,23 +1,39 @@
 @import "tailwindcss";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+@import "@fontsource/be-vietnam-pro/800.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
   --color-surface: #ffffff;
-  --color-ink: #1f1b3a;
-  --color-brand: #6c44ee;
-  --color-brand-deep: #4a26c4;
+  --color-page: #f5f6fb;
+  --color-ink: #171533;
+  --color-brand: #5b45e8;
+  --color-brand-deep: #3f2bbd;
 
-  --color-indigo-50: #f3f0ff;
-  --color-indigo-100: #e7e0ff;
-  --color-indigo-200: #d2c5ff;
-  --color-indigo-500: #8567f8;
-  --color-indigo-600: #6c44ee;
-  --color-indigo-700: #5a2fe0;
-  --color-indigo-800: #45219f;
-  --color-indigo-900: #31176f;
+  --color-slate-50: #f6f7fb;
+  --color-slate-100: #eef0f7;
+  --color-slate-200: #e3e6f0;
+  --color-slate-500: #646a82;
+  --color-slate-900: #171533;
 
-  --shadow-soft: 0 2px 4px rgb(31 27 58 / 0.04), 0 8px 24px -12px rgb(31 27 58 / 0.18);
+  --color-indigo-50: #f1efff;
+  --color-indigo-100: #e6e2ff;
+  --color-indigo-200: #d0c9ff;
+  --color-indigo-500: #7866f2;
+  --color-indigo-600: #5b45e8;
+  --color-indigo-700: #4a36cc;
+  --color-indigo-800: #382a99;
+  --color-indigo-900: #271d6b;
+
+  --shadow-soft: 0 1px 2px rgb(23 21 51 / 0.05), 0 6px 20px -10px rgb(23 21 51 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(23 21 51 / 0.06), 0 16px 32px -14px rgb(23 21 51 / 0.24);
+  --shadow-glow: 0 10px 24px -10px rgb(91 69 232 / 0.7);
 
   --animate-pop: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
@@ -25,9 +41,10 @@
 /* Dark mode flips the neutral scale and the tinted backgrounds, so components need no dark: classes. */
 .dark {
   color-scheme: dark;
-  --color-surface: #1d1a2e;
+  --color-surface: #191728;
+  --color-page: #0f0e19;
   --color-ink: #6c44ee;
-  --color-slate-50: #131120;
+  --color-slate-50: #14131f;
   --color-slate-100: #27233b;
   --color-slate-200: #332e4c;
   --color-slate-300: #4a4468;
@@ -74,17 +91,26 @@
   color-scheme: light;
 }
 
+/* Desktop uses a sidebar instead of the bottom bar. */
+@media (min-width: 64rem) {
+  :root {
+    --nav-h: 0px;
+  }
+}
+
 body {
-  background: linear-gradient(160deg, #e9e3ff, #fbf9ff 45%, #fff1d6);
-  background-attachment: fixed;
+  background: var(--color-page);
   color: var(--color-slate-900);
-  font-family: ui-rounded, "SF Pro Rounded", Nunito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
 
-.dark body {
-  background: #0c0b14;
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 button,
@@ -163,6 +189,16 @@ select {
 
 .rise > :nth-child(n + 4) {
   animation-delay: 0.15s;
+}
+
+.page-in {
+  animation: fade 0.25s ease-out;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .progress-fill {

@@ -5,21 +5,21 @@ import { speak } from "@/lib/speech";
 import { Icon } from "./Icons";
 
 export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <div className={`rounded-3xl border border-slate-200/80 bg-surface p-4 shadow-soft ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border border-slate-200/70 bg-surface p-4 shadow-soft ${className}`}>{children}</div>;
 }
 
 const VARIANTS = {
-  primary: "bg-brand text-white shadow-[0_4px_0_var(--color-brand-deep)] active:translate-y-1 active:shadow-none",
-  soft: "bg-indigo-50 text-indigo-700 active:scale-95",
-  ghost: "border-2 border-slate-200 bg-surface text-slate-700 active:scale-95",
-  danger: "bg-[#e11d48] text-white shadow-[0_4px_0_#9f1239] active:translate-y-1 active:shadow-none",
+  primary: "bg-gradient-to-b from-[#6b55f2] to-[#5038df] text-white shadow-glow hover:brightness-110",
+  soft: "bg-indigo-50 text-indigo-700 hover:bg-indigo-100",
+  ghost: "border border-slate-200 bg-surface text-slate-700 hover:border-indigo-200 hover:bg-indigo-50",
+  danger: "bg-[#e11d48] text-white shadow-soft hover:brightness-110",
 };
 
 export function Button({ variant = "primary", className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof VARIANTS }) {
   return (
     <button
       type="button"
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold transition-all duration-100 disabled:translate-y-0 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition duration-150 active:scale-[0.97] disabled:shadow-none disabled:hover:brightness-100 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );
@@ -31,7 +31,7 @@ export function Chips<T extends string | number>({
   onChange,
   wrap = false,
 }: {
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: ReactNode }[];
   value: T;
   onChange: (value: T) => void;
   wrap?: boolean;
@@ -44,8 +44,8 @@ export function Chips<T extends string | number>({
           type="button"
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`min-h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium ${
-            o.value === value ? "border-brand bg-brand text-white" : "border-slate-200 bg-surface text-slate-600"
+          className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition active:scale-95 ${
+            o.value === value ? "border-brand bg-brand text-white shadow-soft" : "border-slate-200 bg-surface text-slate-600 hover:border-indigo-200 hover:text-indigo-700"
           }`}
         >
           {o.label}
@@ -59,7 +59,7 @@ export function Progress({ value, max, label }: { value: number; max: number; la
   const percent = max ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <div role="progressbar" aria-label={label} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-      <div className="progress-fill h-full rounded-full bg-gradient-to-r from-brand to-fuchsia-500 transition-[width] duration-700 ease-out" style={{ width: `${percent}%` }} />
+      <div className="progress-fill h-full rounded-full bg-gradient-to-r from-[#5b45e8] to-[#a855f7] transition-[width] duration-700 ease-out" style={{ width: `${percent}%` }} />
     </div>
   );
 }
@@ -68,7 +68,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <header className="flex items-center justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-extrabold lg:text-3xl">{title}</h1>
         {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
       </div>
       {action}
@@ -134,13 +134,13 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#0f0e19]/55 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="sheet-in max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-slate-50 p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+        className="sheet-in max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-slate-50 p-5 shadow-lift sm:rounded-3xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
       >
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold">{title}</h2>

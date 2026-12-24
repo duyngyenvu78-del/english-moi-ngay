@@ -53,7 +53,7 @@ export function gradeWord(id: string, grade: Grade) {
 }
 
 export const defaultLevel = (state: AppState): Level =>
-  state.schedule?.profile.level ?? (state.settings.proficiency === "beginner" ? "A1" : "B1");
+  state.course?.profile.level ?? state.schedule?.profile.level ?? (state.settings.proficiency === "beginner" ? "A1" : "B1");
 
 export interface DeckFilter {
   level: Level | "all";

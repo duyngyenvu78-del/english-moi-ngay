@@ -1,7 +1,7 @@
 "use client";
 
 import { dayKey } from "./date";
-import { todayPlan } from "./schedule";
+import { activeWeek, focusDay, weekProgress } from "./course";
 import { getState, update } from "./storage";
 
 export const notificationsSupported = () => typeof window !== "undefined" && "Notification" in window;
@@ -17,13 +17,12 @@ export async function showNotification(body: string) {
 /** What is left today, or null when everything is done. */
 export function pendingMessage(): string | null {
   const state = getState();
-  const plan = todayPlan(state);
-  if (plan) {
-    return plan.remaining.length ? `Hôm nay còn: ${plan.remaining.map((t) => t.title).join(", ")}` : null;
-  }
-  const today = state.activity[dayKey()];
-  const reached = (today?.newWords ?? 0) >= state.settings.dailyWords || (today?.minutes ?? 0) >= state.settings.dailyMinutes;
-  return reached ? null : "Đến giờ học tiếng Anh rồi. Vào làm vài thẻ nhé!";
+  if (!state.course) return null;
+  const week = activeWeek(state.course);
+  if (week.review && !week.review.completed) return `Tuần ${week.number}: còn gói ôn tập trước khi thi lại.`;
+  const remaining = focusDay(state)!.day.tasks.filter((t) => !focusDay(state)!.day.done.includes(t.kind));
+  if (remaining.length) return `Hôm nay còn: ${remaining.map((t) => t.title).join(", ")}`;
+  return weekProgress(week).studyDone ? `Đã học xong tuần ${week.number}. Làm bài kiểm tra để mở tuần mới!` : null;
 }
 
 /** Runs while the app is open: at most one notification per day, once the chosen time has passed. */

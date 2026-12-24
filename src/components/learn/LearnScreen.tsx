@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { Icon } from "@/components/ui/Icons";
 import { Chips, PageHeader } from "@/components/ui/kit";
 import { DialogueModule } from "./DialogueModule";
 import { GrammarModule } from "./GrammarModule";
@@ -10,12 +11,60 @@ import { SpeakingModule } from "./SpeakingModule";
 import { VocabModule } from "./VocabModule";
 
 const MODULES = [
-  { value: "vocab", label: "🧠 Từ vựng", View: VocabModule },
-  { value: "listening", label: "🎧 Luyện nghe", View: ListeningModule },
-  { value: "speaking", label: "🎤 Đọc & Nói", View: SpeakingModule },
-  { value: "grammar", label: "🧩 Ngữ pháp", View: GrammarModule },
-  { value: "pronunciation", label: "🗣️ Phát âm", View: PronunciationModule },
-  { value: "dialogue", label: "💬 Hội thoại", View: DialogueModule },
+  {
+    value: "vocab",
+    View: VocabModule,
+    label: (
+      <>
+        <Icon name="cards" className="size-4" /> Từ vựng
+      </>
+    ),
+  },
+  {
+    value: "listening",
+    View: ListeningModule,
+    label: (
+      <>
+        <Icon name="headphones" className="size-4" /> Luyện nghe
+      </>
+    ),
+  },
+  {
+    value: "speaking",
+    View: SpeakingModule,
+    label: (
+      <>
+        <Icon name="mic" className="size-4" /> Đọc & Nói
+      </>
+    ),
+  },
+  {
+    value: "grammar",
+    View: GrammarModule,
+    label: (
+      <>
+        <Icon name="puzzle" className="size-4" /> Ngữ pháp
+      </>
+    ),
+  },
+  {
+    value: "pronunciation",
+    View: PronunciationModule,
+    label: (
+      <>
+        <Icon name="speaker" className="size-4" /> Phát âm
+      </>
+    ),
+  },
+  {
+    value: "dialogue",
+    View: DialogueModule,
+    label: (
+      <>
+        <Icon name="chat" className="size-4" /> Hội thoại
+      </>
+    ),
+  },
 ];
 
 export function LearnScreen() {

@@ -5,7 +5,7 @@ import { CorrectionBox } from "@/components/tutor/CorrectionBox";
 import { Icon } from "@/components/ui/Icons";
 import { Button, Card, SpeakButton } from "@/components/ui/kit";
 import { SEED_WORDS } from "@/data/seed";
-import { markDone } from "@/lib/schedule";
+import { markDone } from "@/lib/course";
 import * as speaking from "@/lib/speaking";
 import { getState, track } from "@/lib/storage";
 import { useMic } from "@/lib/useMic";

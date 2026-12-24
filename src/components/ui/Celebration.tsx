@@ -19,6 +19,29 @@ function newlyReached(state: AppState) {
   return goal ? { key: `${today}:${goal.id}`, text: goal.text } : null;
 }
 
+export function Confetti() {
+  return (
+    <>
+      {Array.from({ length: 60 }, (_, i) => (
+        <span
+          key={i}
+          aria-hidden
+          className="absolute -top-4 h-3 w-2 rounded-sm"
+          style={
+            {
+              left: `${(i * 37) % 100}%`,
+              background: COLORS[i % COLORS.length],
+              animation: `confetti ${2 + (i % 5) * 0.3}s ${(i % 10) * 0.08}s ease-in forwards`,
+              "--drift": `${((i % 7) - 3) * 18}px`,
+              "--spin": `${(i % 2 ? 1 : -1) * (360 + i * 20)}deg`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </>
+  );
+}
+
 export function Celebration() {
   const goal = newlyReached(useAppState());
   const [message, setMessage] = useState<{ key: string; text: string } | null>(null);
@@ -41,21 +64,7 @@ export function Celebration() {
 
   return (
     <div role="status" className="pointer-events-none fixed inset-0 z-[55] overflow-hidden">
-      {Array.from({ length: 60 }, (_, i) => (
-        <span
-          key={i}
-          className="absolute -top-4 h-3 w-2 rounded-sm"
-          style={
-            {
-              left: `${(i * 37) % 100}%`,
-              background: COLORS[i % COLORS.length],
-              animation: `confetti ${2 + (i % 5) * 0.3}s ${(i % 10) * 0.08}s ease-in forwards`,
-              "--drift": `${((i % 7) - 3) * 18}px`,
-              "--spin": `${(i % 2 ? 1 : -1) * (360 + i * 20)}deg`,
-            } as React.CSSProperties
-          }
-        />
-      ))}
+      <Confetti />
       <p className="animate-pop absolute inset-x-6 top-24 mx-auto max-w-sm rounded-3xl bg-surface p-4 text-center text-lg font-extrabold shadow-2xl">🎉 {message.text}</p>
     </div>
   );

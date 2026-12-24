@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { ensureCourse } from "@/lib/course";
 import { checkReminder } from "@/lib/reminder";
 import { track, useAppState, useSaveFailed } from "@/lib/storage";
 import { Celebration } from "./Celebration";
@@ -76,6 +77,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Everything below depends on localStorage and today's date, so render it on the client only.
   const ready = useSyncExternalStore(noop, () => true, () => false);
   const saveFailed = useSaveFailed();
+  const hasCourse = !!useAppState().course;
+  useEffect(() => {
+    if (ready && !hasCourse) ensureCourse();
+  }, [ready, hasCourse]);
   useTheme();
   useReminder();
   useStudyTimer(["/learn", "/tutor", "/plan"].includes(path));
@@ -87,17 +92,31 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="relative mx-auto min-h-dvh max-w-md bg-slate-50 sm:shadow-2xl lg:max-w-xl">
-      <main className="pt-[env(safe-area-inset-top)] pb-[var(--nav-h)]">
+    <div className="min-h-dvh lg:pl-64">
+      <main className="relative mx-auto min-h-dvh w-full max-w-xl pt-[env(safe-area-inset-top)] pb-[var(--nav-h)] lg:max-w-4xl lg:px-4">
         {saveFailed && (
           <p role="alert" className="bg-[#e11d48] px-4 py-2 text-sm text-white">
             Bộ nhớ trình duyệt đầy hoặc bị chặn: tiến độ chưa được lưu.
           </p>
         )}
-        {ready ? children : <p className="p-10 text-center text-slate-400">English Studio…</p>}
+        {ready ? (
+          <div key={path} className="page-in">
+            {children}
+          </div>
+        ) : (
+          <p className="p-10 text-center text-slate-400">English Studio…</p>
+        )}
       </main>
-      <nav aria-label="Điều hướng chính" className="fixed inset-x-0 bottom-0 z-40 mx-auto h-[var(--nav-h)] max-w-md border-t border-slate-200 bg-surface pb-[env(safe-area-inset-bottom)] lg:max-w-xl">
-        <ul className="grid h-full grid-cols-5">
+      <nav
+        aria-label="Điều hướng chính"
+        className="fixed inset-x-0 bottom-0 z-40 h-[var(--nav-h)] border-t border-slate-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur max-lg:h-[var(--nav-h)] lg:inset-y-0 lg:right-auto lg:h-auto lg:w-64 lg:border-t-0 lg:border-r lg:p-4"
+      >
+        <p className="mb-6 hidden items-center gap-3 px-2 text-lg font-extrabold lg:flex">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons/icon.svg" alt="" width={36} height={36} className="rounded-xl" />
+          English Studio
+        </p>
+        <ul className="mx-auto grid h-full max-w-xl grid-cols-5 lg:flex lg:h-auto lg:flex-col lg:gap-1">
           {TABS.map((tab) => {
             const on = tab.href === "/" ? path === "/" : path.startsWith(tab.href);
             const center = tab.href === "/tutor";
@@ -106,17 +125,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   href={tab.href}
                   aria-current={on ? "page" : undefined}
-                  className={`flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition active:scale-90 ${on ? "text-indigo-600" : "text-slate-400"}`}
+                  className={`flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition active:scale-95 lg:h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-sm ${
+                    on ? "text-indigo-700 lg:bg-indigo-50" : "text-slate-500 hover:text-indigo-700 lg:hover:bg-slate-100"
+                  }`}
                 >
-                  {center ? (
-                    <span className={`-mt-6 flex size-13 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8b6cff] to-[#5a2fe0] text-white shadow-lg ring-4 ring-surface ${on ? "scale-110" : ""}`}>
-                      <Icon name={tab.icon} className="size-7" />
-                    </span>
-                  ) : (
-                    <span className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-indigo-100" : ""}`}>
-                      <Icon name={tab.icon} className="size-6" />
-                    </span>
-                  )}
+                  <span
+                    className={`flex h-7 w-12 items-center justify-center rounded-full transition lg:h-auto lg:w-auto lg:bg-transparent lg:bg-none lg:text-inherit lg:shadow-none ${
+                      center ? "bg-gradient-to-br from-[#7c5cff] to-[#4f37dd] text-white shadow-glow" : on ? "bg-indigo-100" : ""
+                    }`}
+                  >
+                    <Icon name={tab.icon} className="size-5.5" />
+                  </span>
                   {tab.label}
                 </Link>
               </li>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button, Card, Progress, SpeakButton } from "@/components/ui/kit";
 import { TOPICS_60S } from "@/data/speaking";
-import { markDone } from "@/lib/schedule";
+import { markDone } from "@/lib/course";
 import * as speaking from "@/lib/speaking";
 import { getState, track } from "@/lib/storage";
 import { useDictation } from "@/lib/useDictation";

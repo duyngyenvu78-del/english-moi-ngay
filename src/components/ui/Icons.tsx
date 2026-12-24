@@ -12,6 +12,21 @@ const PATHS = {
   check: "M5 13l4 4L19 7",
   close: "M6 6l12 12M18 6L6 18",
   refresh: "M20 11a8 8 0 10-2 6M20 5v6h-6",
+  cards: "M8 8h12v13H8zM16 8V3H4v13h4",
+  puzzle: "M4 8h4a2 2 0 114 0h4v4a2 2 0 110 4v4H4v-4a2 2 0 100-4V8z",
+  chat: "M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5",
+  headphones: "M4 14v-2a8 8 0 0116 0v2M4 14h4v6H6a2 2 0 01-2-2zM20 14h-4v6h2a2 2 0 002-2z",
+  bot: "M5 9h14v10H5zM12 9V5M12 4h.01M9 13h.01M15 13h.01M9 16h6M2 13v3M22 13v3",
+  target: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01",
+  clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",
+  trophy: "M8 4h8v6a4 4 0 01-8 0zM8 6H4a4 4 0 004 5M16 6h4a4 4 0 01-4 5M12 14v4M8 21h8M9 18h6",
+  lock: "M6 11h12v10H6zM8 11V8a4 4 0 018 0v3M12 15v2",
+  flame: "M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-6 2-9z",
+  moon: "M20 14A8 8 0 1110 4a7 7 0 0010 10z",
+  sun: "M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19",
+  arrow: "M5 12h14M13 6l6 6-6 6",
+  chevron: "M6 9l6 6 6-6",
+  sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6",
 };
 
 export type IconName = keyof typeof PATHS;

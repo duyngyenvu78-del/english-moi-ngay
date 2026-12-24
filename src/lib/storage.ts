@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "light",
   name: "",
   avatar: "🦊",
+  passScore: 75,
 };
 
 const EMPTY: AppState = {
@@ -34,6 +35,7 @@ const EMPTY: AppState = {
   done: {},
   reminder: { enabled: false, time: "20:00", lastNotified: "" },
   lastLesson: null,
+  course: null,
 };
 
 const EMPTY_DAY: DayActivity = { reviews: 0, newWords: 0, minutes: 0, messages: 0, quizzes: 0 };

@@ -27,6 +27,13 @@ Sửa `public/icons/icon.svg` rồi chạy `node scripts/icons.mjs` để tạo 
 
 `src/data/listening.ts` chỉ chứa lời thuộc phạm vi công cộng. Bài còn bản quyền chỉ để tên và link tìm kiếm.
 
+## Khóa học theo tuần
+
+- App tự xếp sẵn Tuần 1–4 (không cần key). Thứ 2–7 học, Chủ nhật kiểm tra; nút làm bài dùng được bất cứ lúc nào.
+- Đạt ngưỡng (mặc định 75%, đổi trong Cá nhân) thì mở tuần sau. Trượt thì phải xong gói ôn tập rồi mới thi lại.
+- Đề được sinh từ nội dung của tuần (`src/lib/exam.ts`). Gemini chỉ xếp lịch, chấm 2 câu viết và phân tích lỗi.
+- Khóa chỉ là cơ chế tự kỷ luật: dữ liệu nằm trong `localStorage` nên người dùng vẫn sửa được.
+
 ## Lịch học và nhắc nhở
 
 - Thông báo trình duyệt chỉ chạy khi app đang mở; không có máy chủ push.

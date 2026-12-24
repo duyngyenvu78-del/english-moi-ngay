@@ -57,6 +57,8 @@ export interface Settings {
   theme: "light" | "dark" | "system";
   name: string;
   avatar: string;
+  /** Percentage needed to pass the weekly test. */
+  passScore: number;
 }
 
 export interface Correction {
@@ -92,9 +94,74 @@ export interface AppState {
   done: Record<string, TaskKind[]>;
   reminder: { enabled: boolean; time: string; lastNotified: string };
   lastLesson: LessonRecap | null;
+  course: Course | null;
 }
 
-export type TaskKind = "vocab" | "review" | "grammar" | "listening" | "shadowing" | "read" | "apply" | "challenge" | "tutor" | "test";
+export type Skill = "vocab" | "grammar" | "listening" | "writing";
+
+/** What a study day teaches; the weekly test is drawn from these. */
+export interface DayContent {
+  words: string[];
+  grammar?: string;
+  lesson: string;
+  /** Indexes into the everyday sentence list. */
+  sentences: number[];
+}
+
+export interface CourseDay {
+  theme: string;
+  tasks: ScheduledTask[];
+  done: TaskKind[];
+  content: DayContent;
+}
+
+export interface Mistake {
+  skill: Skill;
+  /** Word id, grammar title, lesson id or sentence index (as text). */
+  ref: string;
+  question: string;
+  yours: string;
+  correct: string;
+}
+
+export interface Attempt {
+  date: string;
+  score: number;
+  passed: boolean;
+}
+
+/** Compulsory revision after a failed test. */
+export interface ReviewPack {
+  advice: string;
+  words: string[];
+  grammar: string[];
+  lessons: string[];
+  sentences: number[];
+  mistakes: Mistake[];
+  completed: boolean;
+}
+
+export interface CourseWeek {
+  number: number;
+  level: Level;
+  title: string;
+  status: "active" | "locked" | "passed";
+  startedOn: string;
+  /** Six study days, Monday to Saturday. Sunday is the gatekeeper test. */
+  days: CourseDay[];
+  attempts: Attempt[];
+  review: ReviewPack | null;
+  byAi: boolean;
+}
+
+export interface Course {
+  profile: StudyProfile;
+  weeks: CourseWeek[];
+  /** The day the learner chose to work on today, if not the suggested one. */
+  focus: { week: number; day: number; date: string } | null;
+}
+
+export type TaskKind = "vocab" | "review" | "grammar" | "listening" | "shadowing" | "read" | "apply" | "challenge" | "tutor" | "dialogue" | "test";
 
 export type StudyGoal = "talk" | "media" | "work";
 

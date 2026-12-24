@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { markDone } from "@/lib/schedule";
+import { markDone } from "@/lib/course";
 import { Button, Card, Progress, SpeakButton } from "@/components/ui/kit";
 import { GRADE_LABELS, previewDays } from "@/lib/srs";
 import { getState, useAppState } from "@/lib/storage";
@@ -17,7 +17,7 @@ const STYLES: Record<Grade, string> = {
   easy: "bg-sky-100 text-sky-800",
 };
 
-export function Flashcards({ initial, onExit }: { initial: Word[]; onExit: () => void }) {
+export function Flashcards({ initial, onExit, assigned = false }: { initial: Word[]; onExit: () => void; assigned?: boolean }) {
   const state = useAppState();
   const [queue, setQueue] = useState(initial);
   const [newAtStart] = useState(() => initial.some((w) => !getState().srs[w.id]?.reviews));
@@ -44,7 +44,7 @@ export function Flashcards({ initial, onExit }: { initial: Word[]; onExit: () =>
     if (g === "again") setQueue([...queue, word]);
     // Session finished: tick the matching tasks in today's schedule.
     if (g !== "again" && index + 1 === queue.length) {
-      markDone("review", ...(newAtStart ? (["vocab"] as const) : []));
+      markDone("review", ...(newAtStart || assigned ? (["vocab"] as const) : []));
     }
     setIndex(index + 1);
     setFlipped(false);

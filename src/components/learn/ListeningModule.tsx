@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icons";
 import { Button, Card, Chips, CopyPrompt, QuizView } from "@/components/ui/kit";
 import { LESSONS, MODERN_SONGS, SONGS, type Line, type Track } from "@/data/listening";
 import { LISTENING_PROMPT } from "@/data/prompts";
-import { markDone } from "@/lib/schedule";
+import { focusDay, markDone } from "@/lib/course";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { getState, normalizeWord, track, useAppState } from "@/lib/storage";
 import { addWords, allWords } from "@/lib/words";
@@ -327,9 +327,9 @@ function ShadowView({ id, player }: { id: string; player: Player }) {
 
 export function ListeningModule() {
   const requested = useSearchParams().get("view");
-  const [view, setView] = useState<View>(requested === "shadow" ? "shadow" : "music");
+  const [view, setView] = useState<View>(requested === "shadow" || requested === "mini" ? requested : "music");
   const [songId, setSongId] = useState(SONGS[0].id);
-  const [lessonId, setLessonId] = useState(LESSONS[0].id);
+  const [lessonId, setLessonId] = useState(() => focusDay(getState())?.day.content.lesson ?? LESSONS[0].id);
   const [rate, setRate] = useState(1);
   const [voice, setVoice] = useState<Voice>(() => getState().settings.voice);
   const player = usePlayer(rate, voice);

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { markDone } from "@/lib/schedule";
-import { useAppState } from "@/lib/storage";
+import { focusDay, markDone } from "@/lib/course";
+import { getState, useAppState } from "@/lib/storage";
 import { dayKey } from "@/lib/date";
 import { Button, Card, Chips, CopyPrompt, SpeakButton } from "@/components/ui/kit";
 import { GRAMMAR } from "@/data/grammar";
@@ -12,8 +12,10 @@ import { ApplyButton } from "./ApplyButton";
 const GROUPS = [...new Set(GRAMMAR.map((g) => g.group))];
 
 export function GrammarModule() {
-  const [group, setGroup] = useState(GROUPS[0]);
-  const done = useAppState().done[dayKey()]?.includes("grammar");
+  const state = useAppState();
+  const assigned = focusDay(state)?.day.content.grammar;
+  const [group, setGroup] = useState(() => GRAMMAR.find((g) => g.title === focusDay(getState())?.day.content.grammar)?.group ?? GROUPS[0]);
+  const done = state.done[dayKey()]?.includes("grammar");
   const cards = GRAMMAR.filter((g) => g.group === group);
   return (
     <div className="space-y-3">
@@ -21,7 +23,10 @@ export function GrammarModule() {
       <Chips options={GROUPS.map((g) => ({ value: g, label: g }))} value={group} onChange={setGroup} />
       {cards.map((g) => (
         <Card key={g.title} className="space-y-2 text-sm">
-          <h3 className="text-base font-bold">{g.title}</h3>
+          <h3 className="text-base font-bold">
+            {g.title}
+            {g.title === assigned && <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs text-indigo-700">📌 Trong lịch</span>}
+          </h3>
           <p className="rounded-lg bg-indigo-50 px-3 py-2 font-mono font-semibold text-indigo-800">{g.pattern}</p>
           <div className="flex items-center justify-between gap-2">
             <p>

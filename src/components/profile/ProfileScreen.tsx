@@ -96,6 +96,9 @@ export function ProfileScreen() {
         <Field label="Mục tiêu phút học mỗi ngày">
           <Chips wrap options={[10, 15, 20, 30, 45, 60].map((v) => ({ value: v, label: `${v} phút` }))} value={settings.dailyMinutes} onChange={(dailyMinutes) => updateSettings({ dailyMinutes })} />
         </Field>
+        <Field label="Điểm đạt bài kiểm tra tuần">
+          <Chips wrap options={[60, 70, 75, 80, 90].map((v) => ({ value: v, label: `${v}%` }))} value={settings.passScore} onChange={(passScore) => updateSettings({ passScore })} />
+        </Field>
         <Field label="Giọng đọc">
           <div className="flex items-center justify-between gap-2">
             <Chips
