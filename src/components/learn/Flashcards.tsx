@@ -55,7 +55,7 @@ export function Flashcards({ initial, onExit }: { initial: Word[]; onExit: () =>
       </div>
 
       <div className="[perspective:1200px]">
-        <div className={`grid transition-transform duration-500 [transform-style:preserve-3d] ${flipped ? "[transform:rotateY(180deg)]" : ""}`}>
+        <div className={`grid transition-transform duration-700 ease-[cubic-bezier(0.34,1.3,0.64,1)] [transform-style:preserve-3d] ${flipped ? "[transform:rotateY(180deg)]" : ""}`}>
           <Card className={`col-start-1 row-start-1 flex min-h-80 flex-col items-center justify-center gap-3 [backface-visibility:hidden] ${flipped ? "pointer-events-none" : ""}`}>
             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">{word.level}</span>
             <p className="text-center text-4xl font-bold">{word.word}</p>

@@ -15,6 +15,9 @@ export const DEFAULT_SETTINGS: Settings = {
   apiKey: "",
   autoSpeak: true,
   recordVoice: true,
+  theme: "light",
+  name: "",
+  avatar: "🦊",
 };
 
 const EMPTY: AppState = {
@@ -26,6 +29,7 @@ const EMPTY: AppState = {
   planTicks: {},
   selfTests: {},
   chats: {},
+  celebrated: [],
 };
 
 const EMPTY_DAY: DayActivity = { reviews: 0, newWords: 0, minutes: 0, messages: 0, quizzes: 0 };

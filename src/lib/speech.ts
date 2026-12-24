@@ -2,17 +2,24 @@
 
 import { getState } from "./storage";
 
-export function speak(text: string, onEnd?: () => void) {
+export interface SpeakOptions {
+  voice?: "en-US" | "en-GB";
+  rate?: number;
+  pitch?: number;
+}
+
+export function speak(text: string, onEnd?: () => void, options: SpeakOptions = {}) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
     onEnd?.();
     return;
   }
-  const { voice, rate } = getState().settings;
+  const { voice, rate } = { ...getState().settings, ...options };
   const synth = window.speechSynthesis;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = voice;
   u.rate = rate;
+  u.pitch = options.pitch ?? 1;
   const match = synth.getVoices().find((v) => v.lang.replace("_", "-") === voice);
   if (match) u.voice = match;
   if (onEnd) u.onend = onEnd;

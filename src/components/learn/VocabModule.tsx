@@ -43,7 +43,7 @@ export function VocabModule() {
         aria-label="Chủ đề"
         value={filter.topic}
         onChange={(e) => setFilter({ ...filter, topic: e.target.value })}
-        className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3"
+        className="min-h-11 w-full rounded-xl border border-slate-200 bg-surface px-3"
       >
         <option value="all">Mọi chủ đề</option>
         {Object.entries(TOPICS).map(([k, v]) => (
@@ -104,12 +104,12 @@ export function VocabModule() {
         onChange={(e) => setSearch(e.target.value)}
         placeholder={`Tìm trong ${allWords(state).length} từ…`}
         aria-label="Tìm từ"
-        className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3"
+        className="min-h-11 w-full rounded-xl border border-slate-200 bg-surface px-3"
       />
       <ul className="space-y-2">
         {list.slice(0, limit).map((w) => (
           <li key={w.id}>
-            <details className="rounded-2xl border border-slate-200 bg-white">
+            <details className="rounded-2xl border border-slate-200 bg-surface">
               <summary className="flex items-center gap-3 p-3">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">

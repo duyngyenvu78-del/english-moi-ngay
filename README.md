@@ -19,6 +19,14 @@ Thứ tự ưu tiên: key nhập ở tab Cá nhân → `NEXT_PUBLIC_GEMINI_API_K
 
 Cần HTTPS (ví dụ deploy lên Vercel). Android/Chrome: menu → *Cài đặt ứng dụng*. iOS/Safari: Chia sẻ → *Thêm vào MH chính*.
 
+## Icon
+
+Sửa `public/icons/icon.svg` rồi chạy `node scripts/icons.mjs` để tạo lại toàn bộ PNG và `favicon.ico`.
+
+## Lời bài hát
+
+`src/data/listening.ts` chỉ chứa lời thuộc phạm vi công cộng. Bài còn bản quyền chỉ để tên và link tìm kiếm.
+
 ## Lưu ý
 
 - Dữ liệu nằm trong `localStorage` của từng trình duyệt; bản ghi âm giọng nói chỉ giữ đến khi tải lại trang.

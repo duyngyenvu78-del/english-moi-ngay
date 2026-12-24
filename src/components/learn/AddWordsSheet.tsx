@@ -105,7 +105,7 @@ export function AddWordsSheet({ initial, onClose }: { initial: DeckFilter; onClo
         </p>
       )}
 
-      <details className="rounded-xl border border-slate-200 bg-white p-3">
+      <details className="rounded-xl border border-slate-200 bg-surface p-3">
         <summary className="text-sm font-semibold">Nhập thủ công (dán JSON)</summary>
         <div className="mt-3 space-y-2">
           <CopyPrompt prompt={() => vocabPrompt(level, topic, count, exclusions(level, topic))} />

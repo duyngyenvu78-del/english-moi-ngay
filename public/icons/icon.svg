@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <path d="M136 132h240a40 40 0 0 1 40 40v136a40 40 0 0 1-40 40H256l-84 64v-64h-36a40 40 0 0 1-40-40V172a40 40 0 0 1 40-40z" fill="#fff"/>
-  <path d="M176 296l44-120h32l44 120h-31l-8-25h-44l-8 25zm45-50h29l-14-44zM308 176h68v26h-38v20h34v25h-34v23h39v26h-69z" fill="#4f46e5"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8b6cff"/><stop offset="1" stop-color="#5a2fe0"/></linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd74a"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <path d="M146 120h220a56 56 0 0 1 56 56v128a56 56 0 0 1-56 56H262l-88 62c-8 6-18 0-18-9v-53h-10a56 56 0 0 1-56-56V176a56 56 0 0 1 56-56z" fill="#fff"/>
+  <path d="M192 180h112a17 17 0 0 1 0 34h-95v10h70a17 17 0 0 1 0 34h-70v10h95a17 17 0 0 1 0 34H192a17 17 0 0 1-17-17v-88a17 17 0 0 1 17-17z" fill="#5a2fe0"/>
+  <path d="M398 58c8 40 22 54 62 62-40 8-54 22-62 62-8-40-22-54-62-62 40-8 54-22 62-62z" fill="url(#sun)"/>
 </svg>

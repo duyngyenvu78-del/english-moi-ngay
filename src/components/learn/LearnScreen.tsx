@@ -4,11 +4,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Chips, PageHeader } from "@/components/ui/kit";
 import { DialogueModule } from "./DialogueModule";
 import { GrammarModule } from "./GrammarModule";
+import { ListeningModule } from "./ListeningModule";
 import { PronunciationModule } from "./PronunciationModule";
 import { VocabModule } from "./VocabModule";
 
 const MODULES = [
   { value: "vocab", label: "🧠 Từ vựng", View: VocabModule },
+  { value: "listening", label: "🎧 Luyện nghe", View: ListeningModule },
   { value: "grammar", label: "🧩 Ngữ pháp", View: GrammarModule },
   { value: "pronunciation", label: "🗣️ Phát âm", View: PronunciationModule },
   { value: "dialogue", label: "💬 Hội thoại", View: DialogueModule },

@@ -23,7 +23,7 @@ export interface Word {
   tip: string;
   level: Level;
   topic: Topic;
-  source: "seed" | "ai" | "tutor" | "import";
+  source: "seed" | "ai" | "tutor" | "import" | "listening";
 }
 
 export type Grade = "again" | "hard" | "good" | "easy";
@@ -54,6 +54,9 @@ export interface Settings {
   apiKey: string;
   autoSpeak: boolean;
   recordVoice: boolean;
+  theme: "light" | "dark" | "system";
+  name: string;
+  avatar: string;
 }
 
 export interface Correction {
@@ -82,6 +85,8 @@ export interface AppState {
   planTicks: Record<string, true>;
   selfTests: Record<number, number>;
   chats: Record<string, ChatMessage[]>;
+  /** "YYYY-MM-DD:goal" entries that already got their confetti. */
+  celebrated: string[];
 }
 
 export interface Suggestion {

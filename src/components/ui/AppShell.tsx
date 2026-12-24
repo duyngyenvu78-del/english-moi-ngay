@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { track, useSaveFailed } from "@/lib/storage";
+import { track, useAppState, useSaveFailed } from "@/lib/storage";
+import { Celebration } from "./Celebration";
 import { Icon, type IconName } from "./Icons";
+import { Splash } from "./Splash";
 
 const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Trang chủ", icon: "home" },
@@ -35,11 +37,30 @@ function useStudyTimer(active: boolean) {
   }, [active]);
 }
 
+/** Keeps the .dark class on <html> in step with the setting and, for "system", the OS. */
+function useTheme() {
+  const { theme } = useAppState().settings;
+  const ready = useSyncExternalStore(noop, () => true, () => false);
+  useEffect(() => {
+    if (!ready) return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const dark = theme === "dark" || (theme === "system" && media.matches);
+      document.documentElement.classList.toggle("dark", dark);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#131120" : "#6c44ee");
+    };
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, [theme, ready]);
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   // Everything below depends on localStorage and today's date, so render it on the client only.
   const ready = useSyncExternalStore(noop, () => true, () => false);
   const saveFailed = useSaveFailed();
+  useTheme();
   useStudyTimer(["/learn", "/tutor", "/plan"].includes(path));
 
   useEffect(() => {
@@ -52,13 +73,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="relative mx-auto min-h-dvh max-w-md bg-slate-50 sm:shadow-2xl lg:max-w-xl">
       <main className="pt-[env(safe-area-inset-top)] pb-[var(--nav-h)]">
         {saveFailed && (
-          <p role="alert" className="bg-rose-600 px-4 py-2 text-sm text-white">
+          <p role="alert" className="bg-[#e11d48] px-4 py-2 text-sm text-white">
             Bộ nhớ trình duyệt đầy hoặc bị chặn: tiến độ chưa được lưu.
           </p>
         )}
         {ready ? children : <p className="p-10 text-center text-slate-400">English Studio…</p>}
       </main>
-      <nav aria-label="Điều hướng chính" className="fixed inset-x-0 bottom-0 z-40 mx-auto h-[var(--nav-h)] max-w-md border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:max-w-xl">
+      <nav aria-label="Điều hướng chính" className="fixed inset-x-0 bottom-0 z-40 mx-auto h-[var(--nav-h)] max-w-md border-t border-slate-200 bg-surface pb-[env(safe-area-inset-bottom)] lg:max-w-xl">
         <ul className="grid h-full grid-cols-5">
           {TABS.map((tab) => {
             const on = tab.href === "/" ? path === "/" : path.startsWith(tab.href);
@@ -68,14 +89,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   href={tab.href}
                   aria-current={on ? "page" : undefined}
-                  className={`flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium ${on ? "text-indigo-600" : "text-slate-500"}`}
+                  className={`flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition active:scale-90 ${on ? "text-indigo-600" : "text-slate-400"}`}
                 >
                   {center ? (
-                    <span className={`-mt-7 flex size-14 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white ${on ? "bg-indigo-700" : "bg-gradient-to-br from-indigo-500 to-violet-600"}`}>
+                    <span className={`-mt-6 flex size-13 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8b6cff] to-[#5a2fe0] text-white shadow-lg ring-4 ring-surface ${on ? "scale-110" : ""}`}>
                       <Icon name={tab.icon} className="size-7" />
                     </span>
                   ) : (
-                    <Icon name={tab.icon} className="size-6" />
+                    <span className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-indigo-100" : ""}`}>
+                      <Icon name={tab.icon} className="size-6" />
+                    </span>
                   )}
                   {tab.label}
                 </Link>
@@ -84,6 +107,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </ul>
       </nav>
+      {ready && <Celebration />}
+      <Splash />
     </div>
   );
 }

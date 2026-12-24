@@ -159,7 +159,7 @@ export function TutorScreen() {
 
   return (
     <div className="flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-top))] flex-col">
-      <header className="space-y-2 border-b border-slate-200 bg-white p-3">
+      <header className="space-y-2 border-b border-slate-200 bg-surface p-3">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h1 className="text-lg font-bold">AI Tutor</h1>
@@ -190,12 +190,12 @@ export function TutorScreen() {
         {history.map((m) => (
           <MessageBubble key={m.id} message={m} recording={recordings.get(m.id)} />
         ))}
-        {pending === scenario.id && <p className="w-fit animate-pulse rounded-2xl bg-white px-4 py-2 text-slate-400">Đang trả lời…</p>}
+        {pending === scenario.id && <p className="w-fit animate-pulse rounded-2xl bg-surface px-4 py-2 text-slate-400">Đang trả lời…</p>}
         {mic.interim && <p className="ml-auto w-fit max-w-[85%] rounded-2xl bg-indigo-100 px-4 py-2 text-indigo-900">{mic.interim}…</p>}
         <div ref={endRef} />
       </div>
 
-      <div className="space-y-2 border-t border-slate-200 bg-white p-3 pb-6">
+      <div className="space-y-2 border-t border-slate-200 bg-surface p-3 pb-6">
         {(notice || mic.error) && (
           <p role="status" className="rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-800">
             {mic.error || notice}
@@ -227,7 +227,7 @@ export function TutorScreen() {
             aria-pressed={mic.listening}
             disabled={!!pending}
             onClick={() => (mic.listening ? mic.stop() : void mic.start())}
-            className={`inline-flex size-12 shrink-0 items-center justify-center rounded-full text-white ${mic.listening ? "animate-pulse bg-rose-600" : "bg-indigo-600"}`}
+            className={`inline-flex size-12 shrink-0 items-center justify-center rounded-full text-white ${mic.listening ? "animate-pulse bg-[#e11d48]" : "bg-brand"}`}
           >
             <Icon name="mic" className="size-6" />
           </button>
@@ -239,7 +239,7 @@ export function TutorScreen() {
             maxLength={1000}
             className="min-h-12 min-w-0 flex-1 rounded-full border border-slate-200 bg-slate-50 px-4"
           />
-          <button type="submit" aria-label="Gửi" disabled={!input.trim() || !!pending} className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white">
+          <button type="submit" aria-label="Gửi" disabled={!input.trim() || !!pending} className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-ink text-white">
             <Icon name="send" />
           </button>
         </form>
@@ -256,7 +256,7 @@ export function TutorScreen() {
                 setInput(s.text);
                 close();
               }}
-              className="block w-full rounded-2xl border border-slate-200 bg-white p-3 text-left"
+              className="block w-full rounded-2xl border border-slate-200 bg-surface p-3 text-left"
             >
               <span className="text-xs font-bold text-indigo-600">{s.level}</span>
               <span className="block font-medium">{s.text}</span>

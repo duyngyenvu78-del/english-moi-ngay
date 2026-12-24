@@ -1,17 +1,90 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-surface: #ffffff;
+  --color-ink: #1f1b3a;
+  --color-brand: #6c44ee;
+  --color-brand-deep: #4a26c4;
+
+  --color-indigo-50: #f3f0ff;
+  --color-indigo-100: #e7e0ff;
+  --color-indigo-200: #d2c5ff;
+  --color-indigo-500: #8567f8;
+  --color-indigo-600: #6c44ee;
+  --color-indigo-700: #5a2fe0;
+  --color-indigo-800: #45219f;
+  --color-indigo-900: #31176f;
+
+  --shadow-soft: 0 2px 4px rgb(31 27 58 / 0.04), 0 8px 24px -12px rgb(31 27 58 / 0.18);
+
+  --animate-pop: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Dark mode flips the neutral scale and the tinted backgrounds, so components need no dark: classes. */
+.dark {
+  color-scheme: dark;
+  --color-surface: #1d1a2e;
+  --color-ink: #6c44ee;
+  --color-slate-50: #131120;
+  --color-slate-100: #27233b;
+  --color-slate-200: #332e4c;
+  --color-slate-300: #4a4468;
+  --color-slate-400: #8d88a8;
+  --color-slate-500: #a7a2c0;
+  --color-slate-600: #c3bfd8;
+  --color-slate-700: #dcd9ea;
+  --color-slate-900: #f5f3ff;
+  --color-indigo-50: #2a2150;
+  --color-indigo-100: #362a66;
+  --color-indigo-200: #4a3a8a;
+  --color-indigo-600: #9a80ff;
+  --color-indigo-700: #c3b2ff;
+  --color-indigo-800: #d5c9ff;
+  --color-indigo-900: #e7e0ff;
+  --color-amber-50: #33260f;
+  --color-amber-100: #463312;
+  --color-amber-200: #6b4d17;
+  --color-amber-700: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-orange-50: #362012;
+  --color-orange-100: #432614;
+  --color-orange-600: #fb923c;
+  --color-emerald-50: #0f2f26;
+  --color-emerald-100: #123d30;
+  --color-emerald-200: #1c5b47;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-teal-100: #103b39;
+  --color-rose-50: #351521;
+  --color-rose-100: #47192a;
+  --color-rose-200: #6b2438;
+  --color-rose-600: #fb7185;
+  --color-rose-700: #fda4af;
+  --color-rose-800: #fecdd3;
+  --color-sky-50: #0f2a40;
+  --color-sky-100: #123652;
+  --color-sky-800: #bae6fd;
+  --color-fuchsia-50: #351540;
+}
+
 :root {
   --nav-h: calc(4.25rem + env(safe-area-inset-bottom));
   color-scheme: light;
 }
 
 body {
-  background: linear-gradient(160deg, #e0e7ff, #f1f5f9 45%, #fef3c7);
+  background: linear-gradient(160deg, #e9e3ff, #fbf9ff 45%, #fff1d6);
   background-attachment: fixed;
-  color: #0f172a;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--color-slate-900);
+  font-family: ui-rounded, "SF Pro Rounded", Nunito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+}
+
+.dark body {
+  background: #0c0b14;
 }
 
 button,
@@ -26,7 +99,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 
@@ -43,4 +116,69 @@ select {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+.no-splash .splash {
+  display: none;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes grow {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes confetti {
+  to {
+    transform: translate3d(var(--drift), 105dvh, 0) rotate(var(--spin));
+    opacity: 0.7;
+  }
+}
+
+.rise > * {
+  animation: rise 0.4s ease-out both;
+}
+
+.rise > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.rise > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.rise > :nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+
+.progress-fill {
+  animation: grow 0.8s ease-out;
+}
+
+.sheet-in {
+  animation: rise 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

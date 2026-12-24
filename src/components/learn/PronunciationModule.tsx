@@ -22,7 +22,7 @@ export function PronunciationModule() {
       {view === "ipa" && (
         <div className="grid grid-cols-2 gap-2">
           {IPA.map((s) => (
-            <button key={s.symbol} type="button" onClick={() => speak(s.words)} className="rounded-2xl border border-slate-200 bg-white p-3 text-left active:bg-indigo-50">
+            <button key={s.symbol} type="button" onClick={() => speak(s.words)} className="rounded-2xl border border-slate-200 bg-surface p-3 text-left active:bg-indigo-50">
               <span className="text-2xl font-bold text-indigo-700">/{s.symbol}/</span>
               <span className="block text-sm font-medium">🔊 {s.words}</span>
               <span className="block text-xs text-slate-500">{s.tip}</span>

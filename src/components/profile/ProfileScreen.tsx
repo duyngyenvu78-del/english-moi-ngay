@@ -54,6 +54,31 @@ export function ProfileScreen() {
       <PageHeader title="Cá nhân" />
 
       <Card className="space-y-4">
+        <Field label="Tên của bạn">
+          <input
+            value={settings.name}
+            onChange={(e) => updateSettings({ name: e.target.value })}
+            maxLength={30}
+            placeholder="Bạn học chăm"
+            aria-label="Tên của bạn"
+            className="min-h-11 w-full rounded-xl border border-slate-200 bg-surface px-3"
+          />
+        </Field>
+        <Field label="Avatar">
+          <Chips wrap options={["🦊", "🐼", "🐯", "🐸", "🦉", "🐳"].map((v) => ({ value: v, label: v }))} value={settings.avatar} onChange={(avatar) => updateSettings({ avatar })} />
+        </Field>
+        <Field label="Giao diện">
+          <Chips
+            wrap
+            options={[
+              { value: "light", label: "☀️ Sáng" },
+              { value: "dark", label: "🌙 Tối" },
+              { value: "system", label: "Theo máy" },
+            ]}
+            value={settings.theme}
+            onChange={(theme) => updateSettings({ theme })}
+          />
+        </Field>
         <Field label="Trình độ">
           <Chips
             wrap

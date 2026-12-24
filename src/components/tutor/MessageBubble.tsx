@@ -13,7 +13,7 @@ export function MessageBubble({ message, recording }: { message: ChatMessage; re
   if (message.role === "ai") {
     return (
       <div className="flex max-w-[90%] items-end gap-1.5">
-        <div className="rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-4 py-2">
+        <div className="rounded-2xl rounded-bl-sm border border-slate-200 bg-surface px-4 py-2">
           <p>{message.text}</p>
           {message.vi && (
             <button type="button" onClick={() => setShowVi(!showVi)} className="min-h-7 text-left text-xs text-slate-500 underline-offset-2">
@@ -28,7 +28,7 @@ export function MessageBubble({ message, recording }: { message: ChatMessage; re
 
   return (
     <div className="flex flex-col items-end gap-1.5">
-      <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 px-4 py-2 text-white">{message.text}</p>
+      <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-brand px-4 py-2 text-white">{message.text}</p>
       {recording && (
         <button
           type="button"

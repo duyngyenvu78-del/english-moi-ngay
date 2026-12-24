@@ -1,5 +1,5 @@
-const CACHE = "english-studio-v1";
-const SHELL = ["/", "/learn", "/tutor", "/plan", "/profile", "/manifest.json", "/icons/icon.svg"];
+const CACHE = "english-studio-v2";
+const SHELL = ["/", "/learn", "/tutor", "/plan", "/profile", "/manifest.json", "/icons/icon.svg", "/favicon.ico"];
 
 // Cache the pages and the scripts/styles they reference, so the app opens offline after one visit.
 async function precache() {

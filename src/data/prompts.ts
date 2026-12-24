@@ -21,3 +21,5 @@ Stay in character, keep replies to 1-3 short sentences and ask one question at a
 After each of my messages also give: (1) a corrected version, (2) a short explanation in Vietnamese, (3) a more natural native version.`;
 
 export const PLAN_PROMPT = `Hãy lập cho mình kế hoạch đắm chìm tiếng Anh 30 ngày, mỗi ngày gồm: phim/show, YouTube, podcast, shadowing và ôn tập; cuối mỗi tuần có bài tự kiểm tra. Hỏi trước trình độ, sở thích và số phút mỗi ngày của mình.`;
+
+export const LISTENING_PROMPT = `Bạn là giáo viên luyện nghe tiếng Anh. Hỏi trình độ và chủ đề mình thích, rồi viết một đoạn hội thoại ngắn (6 câu) tự nhiên, sau đó ra 3 câu trắc nghiệm nghe hiểu. Chỉ đưa bản dịch tiếng Việt sau khi mình trả lời xong.`;
