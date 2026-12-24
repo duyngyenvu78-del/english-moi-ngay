@@ -1,4 +1,4 @@
-const CACHE = "english-studio-v2";
+const CACHE = "english-studio-v3";
 const SHELL = ["/", "/learn", "/tutor", "/plan", "/profile", "/manifest.json", "/icons/icon.svg", "/favicon.ico"];
 
 // Cache the pages and the scripts/styles they reference, so the app opens offline after one visit.
@@ -53,5 +53,18 @@ self.addEventListener("fetch", (event) => {
         if (request.mode === "navigate") return caches.match("/");
         return Response.error();
       }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url ?? "/", location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window" }).then(async (windows) => {
+      const open = windows[0];
+      if (!open) return self.clients.openWindow(url);
+      await open.focus();
+      return open.navigate(url).catch(() => {});
+    }),
   );
 });

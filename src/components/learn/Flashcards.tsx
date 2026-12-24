@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { markDone } from "@/lib/schedule";
 import { Button, Card, Progress, SpeakButton } from "@/components/ui/kit";
 import { GRADE_LABELS, previewDays } from "@/lib/srs";
-import { useAppState } from "@/lib/storage";
+import { getState, useAppState } from "@/lib/storage";
 import { gradeWord } from "@/lib/words";
 import type { Grade, Word } from "@/types";
+import { ApplyButton } from "./ApplyButton";
 import { WordDetails } from "./WordDetails";
 
 const STYLES: Record<Grade, string> = {
@@ -18,6 +20,7 @@ const STYLES: Record<Grade, string> = {
 export function Flashcards({ initial, onExit }: { initial: Word[]; onExit: () => void }) {
   const state = useAppState();
   const [queue, setQueue] = useState(initial);
+  const [newAtStart] = useState(() => initial.some((w) => !getState().srs[w.id]?.reviews));
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const word = queue[index];
@@ -27,7 +30,10 @@ export function Flashcards({ initial, onExit }: { initial: Word[]; onExit: () =>
       <Card className="space-y-3 text-center">
         <p className="text-4xl">🎉</p>
         <p className="font-bold">Xong phiên học! Bạn đã ôn {initial.length} từ.</p>
-        <Button onClick={onExit}>Quay lại</Button>
+        <ApplyButton title="Từ vừa học" items={initial.slice(-5).map((w) => ({ text: w.word, meaning: w.meaning, example: w.example }))} />
+        <Button variant="ghost" className="w-full" onClick={onExit}>
+          Quay lại
+        </Button>
       </Card>
     );
   }
@@ -36,6 +42,10 @@ export function Flashcards({ initial, onExit }: { initial: Word[]; onExit: () =>
     gradeWord(word.id, g);
     // Forgotten cards come back at the end of this session.
     if (g === "again") setQueue([...queue, word]);
+    // Session finished: tick the matching tasks in today's schedule.
+    if (g !== "again" && index + 1 === queue.length) {
+      markDone("review", ...(newAtStart ? (["vocab"] as const) : []));
+    }
     setIndex(index + 1);
     setFlipped(false);
   };

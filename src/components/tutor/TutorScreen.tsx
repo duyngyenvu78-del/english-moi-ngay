@@ -6,6 +6,7 @@ import { Button, Chips, CopyPrompt, QuizView, Sheet } from "@/components/ui/kit"
 import { tutorPrompt } from "@/data/prompts";
 import { SCENARIOS, type Scenario } from "@/data/scenarios";
 import { getAiSource, type AiSource } from "@/lib/ai";
+import { markDone } from "@/lib/schedule";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { bumpActivity, getState, track, update, updateSettings, useAppState } from "@/lib/storage";
 import * as tutor from "@/lib/tutor";
@@ -62,6 +63,7 @@ export function TutorScreen() {
     const message: ChatMessage = { id: newId(), role: "user", text };
     if (audioUrl) recordings.set(message.id, audioUrl);
     update((s) => bumpActivity({ ...s, chats: { ...s.chats, [target.id]: [...before, message] } }, { messages: 1 }));
+    if (before.filter((m) => m.role === "user").length >= 2) markDone("tutor");
     setInput("");
     setNotice("");
     setTool(null);

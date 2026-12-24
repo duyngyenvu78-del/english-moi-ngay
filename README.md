@@ -27,6 +27,11 @@ Sửa `public/icons/icon.svg` rồi chạy `node scripts/icons.mjs` để tạo 
 
 `src/data/listening.ts` chỉ chứa lời thuộc phạm vi công cộng. Bài còn bản quyền chỉ để tên và link tìm kiếm.
 
+## Lịch học và nhắc nhở
+
+- Thông báo trình duyệt chỉ chạy khi app đang mở; không có máy chủ push.
+- Để chuông reo khi app đã đóng, dùng nút `.ics` (iPhone đi qua `/api/calendar`) hoặc Google Calendar.
+
 ## Lưu ý
 
 - Dữ liệu nằm trong `localStorage` của từng trình duyệt; bản ghi âm giọng nói chỉ giữ đến khi tải lại trang.

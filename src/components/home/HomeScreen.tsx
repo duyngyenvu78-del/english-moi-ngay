@@ -11,11 +11,13 @@ import { streak } from "@/lib/stats";
 import { updateSettings, useAppState } from "@/lib/storage";
 import { allWords, masteredCount } from "@/lib/words";
 import { DailyRing } from "./DailyRing";
+import { TodayBanner } from "./TodayBanner";
 
 const QUICK = [
   { href: "/learn?m=vocab", emoji: "🧠", label: "Từ vựng SRS", sub: "Lật thẻ, nhớ lâu", tone: "from-[#8b5cf6] to-[#5a2fe0]" },
   { href: "/learn?m=listening", emoji: "🎧", label: "Luyện nghe & Nhạc", sub: "Điền lời, shadowing", tone: "from-[#ec4899] to-[#e11d48]" },
   { href: "/tutor", emoji: "🤖", label: "AI Agent", sub: "Nói chuyện ngay", tone: "from-[#0284c7] to-[#2563eb]" },
+  { href: "/learn?m=speaking", emoji: "🎤", label: "Đọc & Nói", sub: "Chấm từng từ", tone: "from-[#0891b2] to-[#0e7490]" },
   { href: "/learn?m=grammar", emoji: "🧩", label: "Ngữ pháp", sub: "Mẫu câu thực tế", tone: "from-[#059669] to-[#0f766e]" },
   { href: "/learn?m=dialogue", emoji: "💬", label: "Hội thoại", sub: "100 câu dùng thật", tone: "from-[#d97706] to-[#ea580c]" },
   { href: "/learn?m=pronunciation", emoji: "🗣️", label: "Phát âm", sub: "IPA & nối âm", tone: "from-[#c026d3] to-[#9333ea]" },
@@ -41,7 +43,7 @@ export function HomeScreen() {
     : newWords < settings.dailyWords
       ? { href: "/learn?m=vocab", title: "Nạp từ mới hôm nay", sub: `Còn ${settings.dailyWords - newWords} từ để đạt mục tiêu` }
       : nextDay
-        ? { href: "/plan", title: `Lộ trình ngày ${nextDay.day}`, sub: nextDay.theme }
+        ? { href: "/plan?view=immersion", title: `Lộ trình ngày ${nextDay.day}`, sub: nextDay.theme }
         : { href: "/tutor", title: "Trò chuyện với AI Tutor", sub: "Giữ phản xạ mỗi ngày" };
 
   return (
@@ -67,6 +69,8 @@ export function HomeScreen() {
           <span className="hidden dark:inline">☀️</span>
         </button>
       </header>
+
+      <TodayBanner />
 
       <Card className="flex items-center gap-4">
         <DailyRing value={(Math.min(1, newWords / settings.dailyWords) + Math.min(1, minutes / settings.dailyMinutes)) / 2} />
@@ -129,7 +133,7 @@ export function HomeScreen() {
         )}
       </Card>
 
-      <Link href="/plan" className="block active:scale-[0.98]">
+      <Link href="/plan?view=immersion" className="block active:scale-[0.98]">
         <Card className="space-y-2">
           <div className="flex justify-between text-sm">
             <span className="font-bold">🗓️ Hành trình 30 ngày</span>

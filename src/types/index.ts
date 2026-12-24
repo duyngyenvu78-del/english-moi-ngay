@@ -87,6 +87,49 @@ export interface AppState {
   chats: Record<string, ChatMessage[]>;
   /** "YYYY-MM-DD:goal" entries that already got their confetti. */
   celebrated: string[];
+  schedule: Schedule | null;
+  /** Study tasks finished per day. */
+  done: Record<string, TaskKind[]>;
+  reminder: { enabled: boolean; time: string; lastNotified: string };
+  lastLesson: LessonRecap | null;
+}
+
+export type TaskKind = "vocab" | "review" | "grammar" | "listening" | "shadowing" | "read" | "apply" | "challenge" | "tutor" | "test";
+
+export type StudyGoal = "talk" | "media" | "work";
+
+export interface StudyProfile {
+  level: Level;
+  goal: StudyGoal;
+  minutes: 15 | 30 | 60;
+  time: string;
+}
+
+export interface ScheduledTask {
+  kind: TaskKind;
+  title: string;
+  minutes: number;
+}
+
+export interface Schedule {
+  profile: StudyProfile;
+  /** Seven days, Monday first; repeats every week. */
+  week: { theme: string; tasks: ScheduledTask[] }[];
+  byAi: boolean;
+}
+
+/** Something just studied that speaking practice can reuse. */
+export interface RecapItem {
+  text: string;
+  meaning: string;
+  example: string;
+  /** Regex source matching a correct use; only needed for grammar patterns. */
+  match?: string;
+}
+
+export interface LessonRecap {
+  title: string;
+  items: RecapItem[];
 }
 
 export interface Suggestion {

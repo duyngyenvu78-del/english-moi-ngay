@@ -12,7 +12,7 @@ export interface Outcome<T> {
   notice?: string;
 }
 
-async function withFallback<T>(live: () => Promise<T>, offline: () => T): Promise<Outcome<T>> {
+export async function withFallback<T>(live: () => Promise<T>, offline: () => T): Promise<Outcome<T>> {
   if ((await getAiSource()) === "demo") return { data: offline(), demo: true };
   try {
     return { data: await live(), demo: false };
@@ -22,7 +22,7 @@ async function withFallback<T>(live: () => Promise<T>, offline: () => T): Promis
   }
 }
 
-function assert(ok: unknown): asserts ok {
+export function assert(ok: unknown): asserts ok {
   if (!ok) throw new Error("phản hồi AI sai định dạng");
 }
 

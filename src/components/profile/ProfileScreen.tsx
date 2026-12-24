@@ -94,7 +94,7 @@ export function ProfileScreen() {
           <Chips wrap options={([10, 20, 30, 50] as const).map((v) => ({ value: v, label: `${v}` }))} value={settings.dailyWords} onChange={(dailyWords) => updateSettings({ dailyWords })} />
         </Field>
         <Field label="Mục tiêu phút học mỗi ngày">
-          <Chips wrap options={[10, 20, 30, 45, 60].map((v) => ({ value: v, label: `${v} phút` }))} value={settings.dailyMinutes} onChange={(dailyMinutes) => updateSettings({ dailyMinutes })} />
+          <Chips wrap options={[10, 15, 20, 30, 45, 60].map((v) => ({ value: v, label: `${v} phút` }))} value={settings.dailyMinutes} onChange={(dailyMinutes) => updateSettings({ dailyMinutes })} />
         </Field>
         <Field label="Giọng đọc">
           <div className="flex items-center justify-between gap-2">

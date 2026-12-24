@@ -5,11 +5,13 @@ import { Icon } from "@/components/ui/Icons";
 import { Button, Card, Chips, CopyPrompt, QuizView } from "@/components/ui/kit";
 import { LESSONS, MODERN_SONGS, SONGS, type Line, type Track } from "@/data/listening";
 import { LISTENING_PROMPT } from "@/data/prompts";
-import { matchWords } from "@/lib/compare";
+import { markDone } from "@/lib/schedule";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { getState, normalizeWord, track, useAppState } from "@/lib/storage";
-import { useMic } from "@/lib/useMic";
 import { addWords, allWords } from "@/lib/words";
+import { useSearchParams } from "next/navigation";
+import { ApplyButton } from "./ApplyButton";
+import { PronounceCard } from "./PronounceCard";
 
 const VIEWS = [
   { value: "music", label: "🎵 Nhạc" },
@@ -110,6 +112,8 @@ function VocabList({ item }: { item: Track }) {
   );
 }
 
+const recap = (item: Track) => item.vocab.map((v) => ({ text: v.word, meaning: v.meaning, example: v.example }));
+
 function TrackPicker<T extends Track>({ items, value, onChange }: { items: T[]; value: string; onChange: (id: string) => void }) {
   return <Chips options={items.map((t) => ({ value: t.id, label: `${t.level} · ${t.title}` }))} value={value} onChange={onChange} />;
 }
@@ -195,7 +199,10 @@ function SongView({ id, player }: { id: string; player: Player }) {
               disabled={!answers.some((a) => a?.trim())}
               onClick={() => {
                 setChecked(true);
-                if (!checked) track({ quizzes: 1 });
+                if (!checked) {
+                  track({ quizzes: 1 });
+                  markDone("listening");
+                }
               }}
             >
               Kiểm tra
@@ -212,6 +219,7 @@ function SongView({ id, player }: { id: string; player: Player }) {
         </a>
       </Card>
       <VocabList item={song} />
+      <ApplyButton title={song.title} items={recap(song)} />
     </>
   );
 }
@@ -261,8 +269,15 @@ function MiniView({ id, player }: { id: string; player: Player }) {
           ))}
       </Card>
       <h3 className="font-bold">Nghe hiểu</h3>
-      <QuizView questions={lesson.questions} onFinish={() => track({ quizzes: 1 })} />
+      <QuizView
+        questions={lesson.questions}
+        onFinish={() => {
+          track({ quizzes: 1 });
+          markDone("listening");
+        }}
+      />
       <VocabList item={lesson} />
+      <ApplyButton title={lesson.title} items={recap(lesson)} />
     </>
   );
 }
@@ -270,91 +285,34 @@ function MiniView({ id, player }: { id: string; player: Player }) {
 function ShadowView({ id, player }: { id: string; player: Player }) {
   const lesson = LESSONS.find((l) => l.id === id) ?? LESSONS[0];
   const [index, setIndex] = useState(0);
-  const [attempt, setAttempt] = useState<{ text: string; audio?: string } | null>(null);
+  const tried = useRef(new Set<number>());
   const line = lesson.lines[index];
-  const mic = useMic((text, audio) => {
-    setAttempt({ text, audio });
-    track({ messages: 1 });
-  });
-  const result = attempt ? matchWords(line.en, attempt.text) : null;
-
-  const select = (i: number) => {
-    mic.cancel();
-    player.stop();
-    setIndex(i);
-    setAttempt(null);
-  };
 
   return (
     <>
-      <Card className="space-y-3 text-center">
-        <p className="text-xs font-bold text-slate-400">
-          Câu {index + 1}/{lesson.lines.length}
-        </p>
-        <p className="text-xl font-bold">
-          {result
-            ? result.words.map((w, i) => (
-                <span key={i} className={w.ok ? "text-emerald-700" : "text-rose-600"}>
-                  {w.word}{" "}
-                </span>
-              ))
-            : line.en}
-        </p>
-        <p className="text-sm text-slate-500">{line.vi}</p>
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant="soft"
-            onClick={() => {
-              mic.cancel();
-              player.play(lesson.lines, index);
-            }}
-          >
-            <Icon name="speaker" /> 1. Nghe mẫu
-          </Button>
-          <Button
-            variant={mic.listening ? "danger" : "primary"}
-            onClick={() => {
-              if (mic.listening) return mic.stop();
-              player.stop();
-              setAttempt(null);
-              void mic.start();
-            }}
-          >
-            <Icon name="mic" /> {mic.listening ? "Dừng" : "2. Nhại lại"}
-          </Button>
-        </div>
-        {mic.interim && <p className="text-slate-500">{mic.interim}…</p>}
-        {mic.error && (
-          <p role="status" className="rounded-xl bg-amber-50 p-2 text-sm text-amber-800">
-            {mic.error}
-          </p>
-        )}
-        {attempt && result && (
-          <div role="status" className="animate-pop space-y-2 rounded-2xl bg-slate-50 p-3 text-sm">
-            <p className="text-2xl font-extrabold text-indigo-600">{result.percent}% từ khớp</p>
-            <p>Máy nghe được: “{attempt.text}”</p>
-            {attempt.audio && (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  player.stop();
-                  void new Audio(attempt.audio).play();
-                }}
-              >
-                <Icon name="play" /> Nghe lại giọng mình
-              </Button>
-            )}
-            <p className="text-xs text-slate-500">Điểm dựa trên nhận diện giọng nói, chỉ để tham khảo.</p>
-          </div>
-        )}
-      </Card>
+      <PronounceCard
+        key={index}
+        text={line.en}
+        vi={line.vi}
+        label={`Câu ${index + 1}/${lesson.lines.length}`}
+        onListen={() => player.play(lesson.lines, index)}
+        repeatLabel="2. Nhại lại"
+        replayLabel="Nghe lại giọng mình"
+        onAttempt={() => {
+          tried.current.add(index);
+          if (tried.current.size >= 3) markDone("shadowing");
+        }}
+      />
       <ul className="space-y-2">
         {lesson.lines.map((l, i) => (
           <li key={l.en}>
             <button
               type="button"
               aria-current={i === index}
-              onClick={() => select(i)}
+              onClick={() => {
+                player.stop();
+                setIndex(i);
+              }}
               className={`min-h-11 w-full rounded-2xl border-2 px-3 py-2 text-left text-sm ${i === index ? "border-brand bg-indigo-50" : "border-slate-200 bg-surface"}`}
             >
               {l.en}
@@ -362,12 +320,14 @@ function ShadowView({ id, player }: { id: string; player: Player }) {
           </li>
         ))}
       </ul>
+      <ApplyButton title={lesson.title} items={recap(lesson)} />
     </>
   );
 }
 
 export function ListeningModule() {
-  const [view, setView] = useState<View>("music");
+  const requested = useSearchParams().get("view");
+  const [view, setView] = useState<View>(requested === "shadow" ? "shadow" : "music");
   const [songId, setSongId] = useState(SONGS[0].id);
   const [lessonId, setLessonId] = useState(LESSONS[0].id);
   const [rate, setRate] = useState(1);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { checkReminder } from "@/lib/reminder";
 import { track, useAppState, useSaveFailed } from "@/lib/storage";
 import { Celebration } from "./Celebration";
 import { Icon, type IconName } from "./Icons";
@@ -55,12 +56,28 @@ function useTheme() {
   }, [theme, ready]);
 }
 
+/** Checks for a due reminder while the app is open and whenever it comes back to the foreground. */
+function useReminder() {
+  useEffect(() => {
+    if (!("Notification" in window)) return;
+    const check = () => void checkReminder();
+    check();
+    const id = setInterval(check, 30_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, []);
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   // Everything below depends on localStorage and today's date, so render it on the client only.
   const ready = useSyncExternalStore(noop, () => true, () => false);
   const saveFailed = useSaveFailed();
   useTheme();
+  useReminder();
   useStudyTimer(["/learn", "/tutor", "/plan"].includes(path));
 
   useEffect(() => {

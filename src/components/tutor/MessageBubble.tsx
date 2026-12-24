@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/Icons";
 import { SpeakButton } from "@/components/ui/kit";
 import { stopSpeaking } from "@/lib/speech";
 import type { ChatMessage } from "@/types";
+import { CorrectionBox } from "./CorrectionBox";
 
 export function MessageBubble({ message, recording }: { message: ChatMessage; recording?: string }) {
   const [showVi, setShowVi] = useState(false);
@@ -42,22 +43,8 @@ export function MessageBubble({ message, recording }: { message: ChatMessage; re
         </button>
       )}
       {correction && (
-        <div className={`w-full max-w-[92%] space-y-1.5 rounded-2xl border p-3 text-sm ${correction.hasError ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"}`}>
-          <div className="flex items-center justify-between gap-2">
-            <p>
-              <span className="block text-xs font-bold text-slate-500">{correction.hasError ? "✏️ Câu sửa" : "✅ Câu của bạn"}</span>
-              {correction.corrected}
-            </p>
-            <SpeakButton text={correction.corrected} label="Nghe mẫu câu sửa" />
-          </div>
-          <p className="text-slate-600">{correction.explanation}</p>
-          <div className="flex items-center justify-between gap-2 border-t border-black/5 pt-1.5">
-            <p>
-              <span className="block text-xs font-bold text-indigo-600">😎 Native version</span>
-              {correction.native}
-            </p>
-            <SpeakButton text={correction.native} label="Nghe mẫu bản xứ" />
-          </div>
+        <div className="w-full max-w-[92%]">
+          <CorrectionBox correction={correction} />
         </div>
       )}
     </div>

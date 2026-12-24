@@ -30,6 +30,10 @@ const EMPTY: AppState = {
   selfTests: {},
   chats: {},
   celebrated: [],
+  schedule: null,
+  done: {},
+  reminder: { enabled: false, time: "20:00", lastNotified: "" },
+  lastLesson: null,
 };
 
 const EMPTY_DAY: DayActivity = { reviews: 0, newWords: 0, minutes: 0, messages: 0, quizzes: 0 };

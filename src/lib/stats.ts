@@ -3,7 +3,7 @@ import { addDays, dayKey } from "./date";
 
 const isActive = (state: AppState, key: string) => {
   const d = state.activity[key];
-  return !!d && d.reviews + d.messages + d.quizzes + d.minutes > 0;
+  return (!!d && d.reviews + d.messages + d.quizzes + d.minutes > 0) || !!state.done[key]?.length;
 };
 
 /** Consecutive active days ending today (or yesterday, so the streak isn't lost at midnight). */
