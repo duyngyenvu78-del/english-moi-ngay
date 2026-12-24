@@ -9,6 +9,7 @@ import { track, useAppState, useSaveFailed } from "@/lib/storage";
 import { Celebration } from "./Celebration";
 import { Icon, type IconName } from "./Icons";
 import { Splash } from "./Splash";
+import { StatusBanners } from "./StatusBanners";
 
 const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Trang chủ", icon: "home" },
@@ -144,6 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </ul>
       </nav>
       {ready && <Celebration />}
+      {ready && <StatusBanners />}
       <Splash />
     </div>
   );

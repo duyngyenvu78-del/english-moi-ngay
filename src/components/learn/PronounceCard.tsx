@@ -26,7 +26,7 @@ export function PronounceCard({
   vi: string;
   label: ReactNode;
   onListen: () => void;
-  onAttempt?: () => void;
+  onAttempt?: (result: ReturnType<typeof matchWords>, heard: string) => void;
   repeatLabel?: string;
   replayLabel?: string;
   children?: ReactNode;
@@ -35,7 +35,7 @@ export function PronounceCard({
   const mic = useMic((heard, audio) => {
     setAttempt({ text: heard, audio });
     track({ messages: 1 });
-    onAttempt?.();
+    onAttempt?.(matchWords(text, heard), heard);
   });
   const result = attempt ? matchWords(text, attempt.text) : null;
 

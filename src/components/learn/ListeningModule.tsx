@@ -6,6 +6,7 @@ import { Button, Card, Chips, CopyPrompt, QuizView } from "@/components/ui/kit";
 import { LESSONS, MODERN_SONGS, SONGS, type Line, type Track } from "@/data/listening";
 import { LISTENING_PROMPT } from "@/data/prompts";
 import { focusDay, markDone } from "@/lib/course";
+import { addNotes } from "@/lib/notebook";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { getState, normalizeWord, track, useAppState } from "@/lib/storage";
 import { addWords, allWords } from "@/lib/words";
@@ -20,6 +21,7 @@ const VIEWS = [
 ] as const;
 
 type View = (typeof VIEWS)[number]["value"];
+const RATES = [0.75, 1, 1.25];
 type Voice = "en-US" | "en-GB";
 
 interface Player {
@@ -200,6 +202,13 @@ function SongView({ id, player }: { id: string; player: Player }) {
               onClick={() => {
                 setChecked(true);
                 if (!checked) {
+                  addNotes(
+                    song.lines.flatMap((l, i) =>
+                      l.blank && answers[i]?.trim() && !isRight(i)
+                        ? [{ tag: "listening" as const, prompt: `${song.title}: ${l.en.replace(l.blank, "_____")}`, wrong: answers[i], right: l.blank, say: l.en }]
+                        : [],
+                    ),
+                  );
                   track({ quizzes: 1 });
                   markDone("listening");
                 }
@@ -271,6 +280,12 @@ function MiniView({ id, player }: { id: string; player: Player }) {
       <h3 className="font-bold">Nghe hiểu</h3>
       <QuizView
         questions={lesson.questions}
+        onWrong={(i, picked) => {
+          const q = lesson.questions[i];
+          addNotes([
+            { tag: "listening", prompt: `${lesson.title}: ${q.question}`, wrong: q.options[picked], right: q.options[q.answer], say: lesson.lines.map((l) => l.en).join(" ") },
+          ]);
+        }}
         onFinish={() => {
           track({ quizzes: 1 });
           markDone("listening");
@@ -330,7 +345,10 @@ export function ListeningModule() {
   const [view, setView] = useState<View>(requested === "shadow" || requested === "mini" ? requested : "music");
   const [songId, setSongId] = useState(SONGS[0].id);
   const [lessonId, setLessonId] = useState(() => focusDay(getState())?.day.content.lesson ?? LESSONS[0].id);
-  const [rate, setRate] = useState(1);
+  const [rate, setRate] = useState(() => {
+    const saved = getState().settings.rate;
+    return RATES.reduce((best, r) => (Math.abs(r - saved) < Math.abs(best - saved) ? r : best));
+  });
   const [voice, setVoice] = useState<Voice>(() => getState().settings.voice);
   const player = usePlayer(rate, voice);
 
@@ -344,7 +362,7 @@ export function ListeningModule() {
       <CopyPrompt prompt={() => LISTENING_PROMPT} />
       <Chips options={VIEWS} value={view} onChange={change(setView)} />
       <div className="flex flex-wrap items-center gap-2">
-        <Chips options={[0.75, 1, 1.25].map((v) => ({ value: v, label: `${v === 1 ? "1.0" : v}x` }))} value={rate} onChange={change(setRate)} />
+        <Chips options={RATES.map((v) => ({ value: v, label: `${v === 1 ? "1.0" : v}x` }))} value={rate} onChange={change(setRate)} />
         <Chips
           options={[
             { value: "en-US", label: "🇺🇸 US" },

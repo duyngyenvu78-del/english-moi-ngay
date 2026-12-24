@@ -6,7 +6,7 @@ import { SEED_WORDS } from "@/data/seed";
 import type { AppState, CourseWeek, Mistake, RecapItem, Skill, Word } from "@/types";
 import { askJson } from "./ai";
 import { grade } from "./speaking";
-import { normalizeWord } from "./storage";
+import { getState, normalizeWord } from "./storage";
 import { assert, withFallback } from "./tutor";
 import { allWords } from "./words";
 
@@ -168,7 +168,10 @@ export async function markExam(questions: Question[], answers: string[]): Promis
     }
     bySkill[q.skill].got += got;
     bySkill[q.skill].max += max;
-    if (got < max) mistakes.push({ skill: q.skill, ref: q.ref, question: q.prompt, yours: answer || "(bỏ trống)", correct });
+    // What "Nghe mẫu" should read: the audio that was played, else an English answer.
+    const word = q.skill === "vocab" ? [...SEED_WORDS, ...getState().words].find((w) => w.id === q.ref) : undefined;
+    const say = q.type === "choice" && q.say ? q.say : q.type === "fill" ? word?.example || correct : word ? word.word : correct;
+    if (got < max) mistakes.push({ skill: q.skill, ref: q.ref, question: q.prompt, yours: answer || "(bỏ trống)", correct, say });
   }
 
   const total = Object.values(bySkill).reduce((n, s) => n + s.max, 0);

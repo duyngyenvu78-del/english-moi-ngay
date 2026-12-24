@@ -1,12 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { PlacementTest } from "@/components/plan/PlacementTest";
 import { Button, Card, Chips, PageHeader, SpeakButton } from "@/components/ui/kit";
 import { completedDays } from "@/data/plan";
 import { callGemini } from "@/lib/gemini";
 import { lastDays, streak, totals } from "@/lib/stats";
 import { resetAll, updateSettings, useAppState } from "@/lib/storage";
 import { allWords, masteredCount } from "@/lib/words";
+import { DataCard } from "./DataCard";
+import { ProgressCharts } from "./ProgressCharts";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -24,6 +28,7 @@ export function ProfileScreen() {
   const [keyStatus, setKeyStatus] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const [keepKey, setKeepKey] = useState(true);
+  const [testing, setTesting] = useState(false);
   const sum = totals(state);
   const week = lastDays(state, 7);
   const maxMinutes = Math.max(1, ...week.map((d) => d.minutes));
@@ -67,18 +72,6 @@ export function ProfileScreen() {
         <Field label="Avatar">
           <Chips wrap options={["🦊", "🐼", "🐯", "🐸", "🦉", "🐳"].map((v) => ({ value: v, label: v }))} value={settings.avatar} onChange={(avatar) => updateSettings({ avatar })} />
         </Field>
-        <Field label="Giao diện">
-          <Chips
-            wrap
-            options={[
-              { value: "light", label: "☀️ Sáng" },
-              { value: "dark", label: "🌙 Tối" },
-              { value: "system", label: "Theo máy" },
-            ]}
-            value={settings.theme}
-            onChange={(theme) => updateSettings({ theme })}
-          />
-        </Field>
         <Field label="Trình độ">
           <Chips
             wrap
@@ -96,10 +89,26 @@ export function ProfileScreen() {
         <Field label="Mục tiêu phút học mỗi ngày">
           <Chips wrap options={[10, 15, 20, 30, 45, 60].map((v) => ({ value: v, label: `${v} phút` }))} value={settings.dailyMinutes} onChange={(dailyMinutes) => updateSettings({ dailyMinutes })} />
         </Field>
+      </Card>
+
+      <Card className="space-y-4">
+        <p className="font-bold">Cài đặt nhanh</p>
+        <Field label="Giao diện">
+          <Chips
+            wrap
+            options={[
+              { value: "light", label: "☀️ Sáng" },
+              { value: "dark", label: "🌙 Tối" },
+              { value: "system", label: "Theo máy" },
+            ]}
+            value={settings.theme}
+            onChange={(theme) => updateSettings({ theme })}
+          />
+        </Field>
         <Field label="Điểm đạt bài kiểm tra tuần">
           <Chips wrap options={[60, 70, 75, 80, 90].map((v) => ({ value: v, label: `${v}%` }))} value={settings.passScore} onChange={(passScore) => updateSettings({ passScore })} />
         </Field>
-        <Field label="Giọng đọc">
+        <Field label="Giọng đọc mặc định">
           <div className="flex items-center justify-between gap-2">
             <Chips
               options={[
@@ -113,6 +122,7 @@ export function ProfileScreen() {
           </div>
         </Field>
         <Field label={`Tốc độ đọc: ${settings.rate.toFixed(2)}×`}>
+          <Chips wrap options={[0.75, 1, 1.25].map((v) => ({ value: v, label: v === 1 ? "1.0x" : `${v}x` }))} value={settings.rate} onChange={(rate) => updateSettings({ rate })} />
           <input type="range" min={0.5} max={1.4} step={0.05} value={settings.rate} onChange={(e) => updateSettings({ rate: Number(e.target.value) })} aria-label="Tốc độ đọc" className="w-full accent-indigo-600" />
         </Field>
       </Card>
@@ -154,6 +164,21 @@ export function ProfileScreen() {
         </p>
       </Card>
 
+      <Card className="space-y-2">
+        <p className="text-sm font-semibold">Trình độ & lỗi sai</p>
+        <p className="text-sm text-slate-500">
+          {state.placement ? `Kiểm tra đầu vào: ${state.placement.level} (đúng ${state.placement.correct}/${state.placement.total})` : "Chưa làm bài kiểm tra đầu vào."}
+        </p>
+        <Button variant="soft" className="w-full" onClick={() => setTesting(true)}>
+          🎯 Làm bài kiểm tra đầu vào
+        </Button>
+        <Link href="/learn?m=mistakes" className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 text-sm font-semibold">
+          📒 Sổ tay lỗi sai ({state.notebook.length})
+        </Link>
+      </Card>
+
+      <ProgressCharts />
+
       <Card className="space-y-3">
         <p className="text-sm font-semibold">Thống kê học tập</p>
         <dl className="grid grid-cols-2 gap-2">
@@ -175,6 +200,8 @@ export function ProfileScreen() {
           ))}
         </div>
       </Card>
+
+      <DataCard />
 
       <Card className="space-y-2 border-rose-200">
         {confirmReset ? (
@@ -204,6 +231,7 @@ export function ProfileScreen() {
           </Button>
         )}
       </Card>
+      {testing && <PlacementTest onClose={() => setTesting(false)} />}
     </div>
   );
 }

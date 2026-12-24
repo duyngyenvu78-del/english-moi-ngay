@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icons";
 import { Button, Card, Progress } from "@/components/ui/kit";
 import { activeWeek, failWeek, markDone, passWeek, weekProgress } from "@/lib/course";
 import { analyse, buildExam, markExam, SKILL_LABELS, type Question, type Result } from "@/lib/exam";
+import { addNotes } from "@/lib/notebook";
 import { getState, track, useAppState } from "@/lib/storage";
 import type { Skill } from "@/types";
 import { ExamRunner } from "./ExamRunner";
@@ -28,6 +29,9 @@ export function Gatekeeper() {
     const need = getState().settings.passScore;
     const passed = marked.score >= need;
     track({ quizzes: 1 });
+    addNotes(
+      marked.mistakes.map((m) => ({ tag: "test", prompt: m.question, wrong: m.yours, right: m.correct, say: m.say, note: `Tuần ${number} · ${SKILL_LABELS[m.skill]}` })),
+    );
     let notice = marked.notice;
     if (passed) {
       markDone("test");

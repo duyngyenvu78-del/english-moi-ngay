@@ -95,6 +95,51 @@ export interface AppState {
   reminder: { enabled: boolean; time: string; lastNotified: string };
   lastLesson: LessonRecap | null;
   course: Course | null;
+  /** Mistake notebook, newest first. */
+  notebook: Note[];
+  /** Mini-writing entry per day. */
+  writing: Record<string, WritingEntry>;
+  placement: Placement | null;
+  placementSkipped: boolean;
+}
+
+export type NoteTag = "vocab" | "grammar" | "listening" | "speaking" | "test";
+
+export interface Note {
+  id: string;
+  tag: NoteTag;
+  /** What was asked, or where the mistake happened. */
+  prompt: string;
+  wrong: string;
+  right: string;
+  note: string;
+  /** English text for "Nghe mẫu". */
+  say: string;
+  count: number;
+  date: string;
+}
+
+export interface WritingResult {
+  /** 0–10. */
+  score: number;
+  corrected: string;
+  natural: string;
+  feedback: string;
+  errors: { wrong: string; right: string; explanation: string }[];
+  demo: boolean;
+}
+
+export interface WritingEntry {
+  prompt: string;
+  text: string;
+  result: WritingResult;
+}
+
+export interface Placement {
+  date: string;
+  level: Level;
+  correct: number;
+  total: number;
 }
 
 export type Skill = "vocab" | "grammar" | "listening" | "writing";
@@ -122,6 +167,8 @@ export interface Mistake {
   question: string;
   yours: string;
   correct: string;
+  /** English audio for the notebook. */
+  say?: string;
 }
 
 export interface Attempt {

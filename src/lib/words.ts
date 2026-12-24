@@ -1,7 +1,8 @@
 import { SEED_WORDS } from "@/data/seed";
 import { LEVELS, type AppState, type Grade, type Level, type Word } from "@/types";
 import { dayKey } from "./date";
-import { review, isDue, isMastered } from "./srs";
+import { withNotes } from "./notebook";
+import { review, isDue, isMastered, GRADE_LABELS } from "./srs";
 import { bumpActivity, normalizeWord, update, type NewWord } from "./storage";
 
 export const allWords = (state: AppState): Word[] => [...SEED_WORDS, ...state.words];
@@ -48,7 +49,12 @@ export function gradeWord(id: string, grade: Grade) {
       srs: { ...state.srs, [id]: card },
       recentGrades: [...state.recentGrades, grade].slice(-50),
     };
-    return bumpActivity(next, { reviews: 1, newWords: isNew ? 1 : 0 });
+    const counted = bumpActivity(next, { reviews: 1, newWords: isNew ? 1 : 0 });
+    const word = (grade === "again" || grade === "hard") && allWords(state).find((w) => w.id === id);
+    if (!word) return counted;
+    return withNotes(counted, [
+      { tag: "vocab", key: id, prompt: word.meaning, right: word.word, note: `Bạn bấm “${GRADE_LABELS[grade]}”. ${word.example}`, say: word.example ? `${word.word}. ${word.example}` : word.word },
+    ]);
   });
 }
 

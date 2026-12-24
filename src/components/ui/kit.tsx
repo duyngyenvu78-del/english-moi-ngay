@@ -157,9 +157,11 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 export function QuizView({
   questions,
   onFinish,
+  onWrong,
 }: {
   questions: { question: string; say?: string; options: string[]; answer: number; explain?: string }[];
   onFinish?: () => void;
+  onWrong?: (index: number, picked: number) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -204,6 +206,7 @@ export function QuizView({
               if (picked !== null) return;
               setPicked(i);
               if (i === q.answer) setScore((s) => s + 1);
+              else onWrong?.(index, i);
             }}
             className={`min-h-11 rounded-xl border px-3 py-2 text-left text-sm ${
               picked !== null && i === q.answer

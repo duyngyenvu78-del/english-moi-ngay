@@ -7,6 +7,7 @@ import { tutorPrompt } from "@/data/prompts";
 import { SCENARIOS, type Scenario } from "@/data/scenarios";
 import { getAiSource, type AiSource } from "@/lib/ai";
 import { markDone } from "@/lib/course";
+import { addNotes } from "@/lib/notebook";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { bumpActivity, getState, track, update, updateSettings, useAppState } from "@/lib/storage";
 import * as tutor from "@/lib/tutor";
@@ -83,6 +84,9 @@ export function TutorScreen() {
           [target.id]: [...current.map((m) => (m.id === message.id ? { ...m, correction } : m)), aiMessage].slice(-60),
         },
       }));
+      if (correction.hasError) {
+        addNotes([{ tag: "grammar", prompt: `AI Agent · ${target.title}`, wrong: text, right: String(correction.corrected), note: String(correction.explanation ?? "") }]);
+      }
       if (!aliveRef.current || scenarioRef.current !== target.id) return;
       setNotice(result.notice ?? "");
       const listenNext = () => {

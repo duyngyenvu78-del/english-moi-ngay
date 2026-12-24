@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyWords: 10,
   dailyMinutes: 20,
   voice: "en-US",
-  rate: 0.95,
+  rate: 1,
   apiKey: "",
   autoSpeak: true,
   recordVoice: true,
@@ -36,6 +36,10 @@ const EMPTY: AppState = {
   reminder: { enabled: false, time: "20:00", lastNotified: "" },
   lastLesson: null,
   course: null,
+  notebook: [],
+  writing: {},
+  placement: null,
+  placementSkipped: false,
 };
 
 const EMPTY_DAY: DayActivity = { reviews: 0, newWords: 0, minutes: 0, messages: 0, quizzes: 0 };
@@ -44,12 +48,19 @@ let cache: AppState | null = null;
 let saveFailed = false;
 const listeners = new Set<() => void>();
 
+const hydrate = (data: Partial<AppState>): AppState => ({ ...EMPTY, ...data, settings: { ...DEFAULT_SETTINGS, ...data.settings } });
+
+/** Swaps in restored data; a backup without an API key keeps the one on this device. */
+export function replaceState(data: Partial<AppState>) {
+  const apiKey = data.settings?.apiKey || getState().settings.apiKey;
+  update(() => hydrate({ ...data, settings: { ...DEFAULT_SETTINGS, ...data.settings, apiKey } }));
+}
+
 function load(): AppState {
   try {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return EMPTY;
-    const data = JSON.parse(raw) as Partial<AppState>;
-    return { ...EMPTY, ...data, settings: { ...DEFAULT_SETTINGS, ...data.settings } };
+    return hydrate(JSON.parse(raw) as Partial<AppState>);
   } catch {
     return EMPTY;
   }

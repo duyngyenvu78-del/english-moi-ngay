@@ -1,0 +1,16 @@
+export const WRITING_PROMPTS: { en: string; vi: string }[] = [
+  { en: "What did you do this morning?", vi: "Sáng nay bạn đã làm gì?" },
+  { en: "Describe your favourite food.", vi: "Tả món ăn bạn thích nhất." },
+  { en: "What are you going to do this weekend?", vi: "Cuối tuần này bạn định làm gì?" },
+  { en: "Tell me about a friend of yours.", vi: "Kể về một người bạn của bạn." },
+  { en: "What do you like about your job or school?", vi: "Bạn thích gì ở công việc hoặc trường học?" },
+  { en: "Describe the weather today and how you feel.", vi: "Tả thời tiết hôm nay và cảm xúc của bạn." },
+  { en: "Ask a coworker for help politely.", vi: "Nhờ đồng nghiệp giúp một cách lịch sự." },
+  { en: "Where would you like to travel, and why?", vi: "Bạn muốn đi đâu du lịch, vì sao?" },
+  { en: "What film or show have you watched recently?", vi: "Gần đây bạn xem phim hay chương trình gì?" },
+  { en: "What is one habit you want to change?", vi: "Một thói quen bạn muốn thay đổi?" },
+  { en: "Describe your room or desk.", vi: "Tả phòng hoặc bàn làm việc của bạn." },
+  { en: "Write a short message to cancel a plan.", vi: "Viết tin nhắn ngắn để hủy hẹn." },
+  { en: "What made you smile lately?", vi: "Gần đây điều gì làm bạn cười?" },
+  { en: "Give a friend some advice about learning English.", vi: "Khuyên bạn bè cách học tiếng Anh." },
+];

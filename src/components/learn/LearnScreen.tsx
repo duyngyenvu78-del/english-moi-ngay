@@ -6,6 +6,8 @@ import { Chips, PageHeader } from "@/components/ui/kit";
 import { DialogueModule } from "./DialogueModule";
 import { GrammarModule } from "./GrammarModule";
 import { ListeningModule } from "./ListeningModule";
+import { MiniWriting } from "./MiniWriting";
+import { MistakeNotebook } from "./MistakeNotebook";
 import { PronunciationModule } from "./PronunciationModule";
 import { SpeakingModule } from "./SpeakingModule";
 import { VocabModule } from "./VocabModule";
@@ -64,6 +66,16 @@ const MODULES = [
         <Icon name="chat" className="size-4" /> Hội thoại
       </>
     ),
+  },
+  {
+    value: "writing",
+    View: MiniWriting,
+    label: <>✍️ Luyện viết</>,
+  },
+  {
+    value: "mistakes",
+    View: MistakeNotebook,
+    label: <>📒 Sổ tay lỗi sai</>,
   },
 ];
 

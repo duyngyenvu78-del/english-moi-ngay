@@ -1,4 +1,4 @@
-const CACHE = "english-studio-v3";
+const CACHE = "english-studio-v4";
 const SHELL = ["/", "/learn", "/tutor", "/plan", "/profile", "/manifest.json", "/icons/icon.svg", "/favicon.ico"];
 
 // Cache the pages and the scripts/styles they reference, so the app opens offline after one visit.

@@ -5,6 +5,7 @@ import { Button, Chips } from "@/components/ui/kit";
 import { PASSAGES } from "@/data/speaking";
 import { focusDay, markDone } from "@/lib/course";
 import { SENTENCES } from "@/data/conversations";
+import { addNotes } from "@/lib/notebook";
 import { speak } from "@/lib/speech";
 import { getState, useAppState } from "@/lib/storage";
 import { defaultLevel } from "@/lib/words";
@@ -53,7 +54,11 @@ export function ReadAloud() {
         vi={vi}
         label={`Câu ${index + 1}/${sentences.length}`}
         onListen={() => speak(text, undefined, { voice })}
-        onAttempt={() => {
+        onAttempt={({ percent, words }, heard) => {
+          if (percent < 70) {
+            const missed = words.filter((w) => !w.ok).map((w) => w.word);
+            addNotes([{ tag: "speaking", key: text, prompt: "Đọc thành tiếng", wrong: heard, right: text, note: `Khớp ${percent}%. Thiếu hoặc lệch: ${missed.join(" ")}` }]);
+          }
           tried.current.add(text);
           if (tried.current.size >= Math.min(3, sentences.length)) markDone("read");
         }}

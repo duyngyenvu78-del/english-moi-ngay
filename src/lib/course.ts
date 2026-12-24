@@ -290,15 +290,17 @@ export interface Adjustment {
   /** Weekday indexes (0 = Monday) the learner cannot study. */
   busy: number[];
   note: string;
+  /** A new level: drop the words already promised to unfinished days, and apply even if none are free. */
+  fresh?: boolean;
 }
 
 /** Re-plans what is left of the current week. Finished days stay; the test stays. */
-export async function adjustWeek({ profile, busy, note }: Adjustment): Promise<string> {
+export async function adjustWeek({ profile, busy, note, fresh = false }: Adjustment): Promise<string> {
   const course = getState().course;
   if (!course) return "";
   const number = activeWeek(course).number;
   const free = course.weeks.find((w) => w.number === number)!.days.map((d, i) => ({ i, done: isFinished(d) })).filter((d) => !d.done && !busy.includes(d.i));
-  if (!free.length) return "Cần ít nhất một ngày rảnh chưa học để xếp lại lịch.";
+  if (!free.length && !fresh) return "Cần ít nhất một ngày rảnh chưa học để xếp lại lịch.";
   const result = await planWeek(profile, `Busy weekdays (0=Monday): ${busy.join(",") || "none"}. Learner's note: ${note.slice(0, 200) || "none"}.`);
 
   update((state) => {
@@ -306,7 +308,7 @@ export async function adjustWeek({ profile, busy, note }: Adjustment): Promise<s
     const week = activeWeek(state.course);
     const open = week.days.map((d, i) => i).filter((i) => !isFinished(week.days[i]) && !busy.includes(i));
     // Words already promised this week move to the remaining days instead of being dropped.
-    const keep = week.days.filter((d) => !isFinished(d)).flatMap((d) => d.content.words);
+    const keep = fresh ? [] : week.days.filter((d) => !isFinished(d)).flatMap((d) => d.content.words);
     const frozen = week.days.filter(isFinished);
     const earlier = [...state.course.weeks.filter((w) => w.number < week.number), { ...week, days: frozen }];
     const filled = fillWeek(state, profile, week.number, open.map((i) => result.data[i]), earlier, keep);
@@ -323,12 +325,24 @@ export async function adjustWeek({ profile, busy, note }: Adjustment): Promise<s
     }
     return {
       ...state,
-      settings: { ...state.settings, dailyMinutes: profile.minutes },
-      reminder: { ...state.reminder, time: profile.time },
+      settings: fresh ? state.settings : { ...state.settings, dailyMinutes: profile.minutes },
+      reminder: fresh ? state.reminder : { ...state.reminder, time: profile.time },
       course: { profile, weeks, focus: null },
     };
   });
   return result.notice ?? (result.demo ? "Đã xếp lại lịch theo mẫu có sẵn (chế độ Demo)." : "✅ AI đã xếp lại lịch tuần này.");
+}
+
+/** Re-levels the course from a placement result and re-plans the week in progress (week 1 for a new learner). */
+export async function applyPlacement(level: Level): Promise<string> {
+  ensureCourse();
+  const course = getState().course!;
+  const week = activeWeek(course);
+  // weekLevel() adds a step every three weeks, so take it off to land on the measured level now.
+  const base = LEVELS[Math.max(0, LEVELS.indexOf(level) - Math.floor((week.number - 1) / 3))];
+  update((s) => ({ ...s, settings: { ...s.settings, proficiency: level === "A1" || level === "A2" ? "beginner" : "intermediate" } }));
+  const busy = week.days.flatMap((d, i) => (d.tasks.length ? [] : [i]));
+  return adjustWeek({ profile: { ...course.profile, level: base }, busy, note: `Placement test result: ${level}.`, fresh: true });
 }
 
 /* ---------- Gatekeeper outcomes ---------- */

@@ -39,6 +39,13 @@ Sửa `public/icons/icon.svg` rồi chạy `node scripts/icons.mjs` để tạo 
 - Thông báo trình duyệt chỉ chạy khi app đang mở; không có máy chủ push.
 - Để chuông reo khi app đã đóng, dùng nút `.ics` (iPhone đi qua `/api/calendar`) hoặc Google Calendar.
 
+## Sao lưu, kiểm tra đầu vào, sổ tay
+
+- Cá nhân → Quản lý dữ liệu: xuất/khôi phục JSON. API key chỉ vào file khi bạn tick chọn.
+- Kiểm tra đầu vào (tab Lộ trình hoặc Cá nhân): 10 câu trong `src/data/placement.ts`, ngưỡng cấp độ ở `src/lib/placement.ts`.
+- Sổ tay lỗi sai và Luyện viết nằm trong tab Học. Sổ tay giữ tối đa 300 mục.
+- Thêm trường mới vào `AppState` thì khai báo luôn trong `src/lib/backup.ts` (TypeScript sẽ báo nếu quên).
+
 ## Lưu ý
 
 - Dữ liệu nằm trong `localStorage` của từng trình duyệt; bản ghi âm giọng nói chỉ giữ đến khi tải lại trang.
