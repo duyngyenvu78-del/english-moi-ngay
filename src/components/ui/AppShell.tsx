@@ -78,10 +78,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Everything below depends on localStorage and today's date, so render it on the client only.
   const ready = useSyncExternalStore(noop, () => true, () => false);
   const saveFailed = useSaveFailed();
-  const hasCourse = !!useAppState().course;
+  const course = useAppState().course;
   useEffect(() => {
-    if (ready && !hasCourse) ensureCourse();
-  }, [ready, hasCourse]);
+    if (ready) ensureCourse();
+  }, [ready, course]);
   useTheme();
   useReminder();
   useStudyTimer(["/learn", "/tutor", "/plan"].includes(path));

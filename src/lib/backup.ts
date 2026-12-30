@@ -30,6 +30,8 @@ const day = shape({
   tasks: list(task),
   done: list(kind),
   content: shape({ words: list(str), grammar: opt(str), lesson: str, sentences: list(sentence) }),
+  guided: opt(bool),
+  mastery: opt(shape({ recall: num, listening: num, speaking: num, writing: num, total: num, completedOn: str })),
 });
 
 const skill = oneOf("vocab", "grammar", "listening", "writing");

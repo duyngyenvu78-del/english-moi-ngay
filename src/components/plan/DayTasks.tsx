@@ -26,11 +26,15 @@ export function DayTasks({ week, index, day, interactive }: { week: number; inde
             {interactive && (
               <>
                 {!done && (
-                  <Link href={TASKS[task.kind].href} onClick={() => startTask(index)} className="shrink-0 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:brightness-110 active:scale-95">
+                  <Link href={day.guided ? "/learn?session=today" : TASKS[task.kind].href} onClick={() => startTask(index)} className="shrink-0 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:brightness-110 active:scale-95">
                     Bắt đầu ngay
                   </Link>
                 )}
-                <input type="checkbox" className="size-5 shrink-0 accent-indigo-600" checked={done} onChange={() => toggleTask(week, index, task.kind)} aria-label={`Hoàn thành: ${task.title}`} />
+                {day.guided ? (
+                  <span className="shrink-0 text-[10px] font-semibold text-indigo-600">Buổi học 1-1</span>
+                ) : (
+                  <input type="checkbox" className="size-5 shrink-0 accent-indigo-600" checked={done} onChange={() => toggleTask(week, index, task.kind)} aria-label={`Hoàn thành: ${task.title}`} />
+                )}
               </>
             )}
           </li>

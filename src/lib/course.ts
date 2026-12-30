@@ -9,6 +9,7 @@ import {
   type CourseDay,
   type CourseWeek,
   type Level,
+  type LessonMastery,
   type Mistake,
   type ReviewPack,
   type StudyGoal,
@@ -38,6 +39,7 @@ export const TASKS: Record<TaskKind, { icon: string; label: string; href: string
 export const GOALS: Record<StudyGoal, string> = { talk: "Giao tiếp", media: "Nghe nhạc & phim", work: "Công việc" };
 export const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
 export const weekdayIndex = (date = new Date()) => (date.getDay() + 6) % 7;
+export const LESSON_MASTERY_THRESHOLD = 80;
 
 /* Monday to Saturday: task count scales with the selected daily study time. */
 const TEMPLATES: Record<StudyGoal, TaskKind[][]> = {
@@ -110,6 +112,7 @@ export function fillWeek(state: AppState, profile: StudyProfile, number: number,
     return {
       theme: day.theme,
       done: [],
+      guided: true,
       tasks: day.kinds.map(({ kind, title }) => ({
         kind,
         minutes: Math.round(profile.minutes / day.kinds.length),
@@ -143,7 +146,22 @@ export function createCourse(state: AppState, profile: StudyProfile): Course {
 /** Called on app start: there is always a course, with no questions asked and no API key needed. */
 export function ensureCourse() {
   const state = getState();
-  if (state.course) return;
+  if (state.course) {
+    let changed = false;
+    const course = {
+      ...state.course,
+      weeks: state.course.weeks.map((week) => ({
+        ...week,
+        days: week.days.map((day) => {
+          if (day.guided !== undefined || !day.tasks.length || isDayDone(day)) return day;
+          changed = true;
+          return { ...day, guided: true };
+        }),
+      })),
+    };
+    if (changed) update((current) => ({ ...current, course }));
+    return;
+  }
   const profile: StudyProfile = state.schedule?.profile ?? { level: defaultLevel(state), goal: "talk", minutes: 30, time: state.reminder.time };
   const course = createCourse(state, profile);
   // Carry over what was already ticked today under the previous planner.
@@ -201,17 +219,34 @@ export function startTask(dayIndex: number) {
   update((state) => {
     if (!state.course) return state;
     const week = activeWeek(state.course);
-    const { words, grammar } = week.days[dayIndex].content;
+    const day = week.days[dayIndex];
+    if (!day) return state;
+    const recent = state.recentGrades.slice(-12);
+    const accuracy = recent.length ? recent.filter((grade) => grade === "good" || grade === "easy").length / recent.length : null;
+    const plannedLevel = LEVELS.indexOf(week.level);
+    const levelIndex = accuracy !== null && accuracy < 0.6
+      ? Math.max(0, plannedLevel - 1)
+      : accuracy !== null && accuracy >= 0.85
+        ? Math.min(LEVELS.length - 1, plannedLevel + 1)
+        : plannedLevel;
+    const lesson = accuracy === null
+      ? LESSONS.find((item) => item.id === day.content.lesson)
+      : LESSONS.find((item) => item.level === LEVELS[levelIndex]);
+    const lessonId = lesson?.id ?? day.content.lesson;
+    const { words, grammar } = day.content;
     const bank = allWords(state);
     const card = GRAMMAR.find((g) => g.title === grammar);
     const items = [
       ...words.slice(0, 4).flatMap((id) => bank.filter((w) => w.id === id).map((w) => ({ text: w.word, meaning: w.meaning, example: w.example }))),
       ...(card ? [{ text: card.pattern, meaning: card.title, example: card.example, match: card.match }] : []),
     ];
+    const course = patchWeek(state.course, week.number, (current) =>
+      patchDay(current, dayIndex, (currentDay) => ({ ...currentDay, content: { ...currentDay.content, lesson: lessonId } })),
+    );
     return {
       ...state,
       lastLesson: items.length ? { title: `Lịch tuần ${week.number} · ${WEEKDAYS[dayIndex]}`, items } : state.lastLesson,
-      course: { ...state.course, focus: { week: week.number, day: dayIndex, date: dayKey() } },
+      course: { ...course, focus: { week: week.number, day: dayIndex, date: dayKey() } },
     };
   });
 }
@@ -224,7 +259,8 @@ export function markDone(...kinds: TaskKind[]) {
     let next = state;
     const focus = focusDay(state);
     if (focus) {
-      const ticked = kinds.filter((k) => focus.day.tasks.some((t) => t.kind === k) && !focus.day.done.includes(k));
+      const guidedBlocked = focus.day.guided && (focus.day.mastery?.total ?? 0) < LESSON_MASTERY_THRESHOLD;
+      const ticked = guidedBlocked ? [] : kinds.filter((k) => focus.day.tasks.some((t) => t.kind === k) && !focus.day.done.includes(k));
       if (ticked.length) {
         next = patchCourse(next, (c) => patchWeek(c, focus.week.number, (w) => patchDay(w, focus.index, (d) => ({ ...d, done: [...d.done, ...ticked] }))));
       }
@@ -234,20 +270,25 @@ export function markDone(...kinds: TaskKind[]) {
   });
 }
 
-/** Completes the guided four-step session once and awards its XP exactly once. */
-export function completeGuidedSession(): number {
+/** Saves the mastered guided session and awards its XP exactly once. */
+export function completeGuidedSession(mastery: Omit<LessonMastery, "completedOn">): number {
   let awarded = 0;
   update((state) => {
     const focus = focusDay(state);
     if (!focus) return state;
+    if ([mastery.recall, mastery.listening, mastery.speaking, mastery.writing].some((score) => score < LESSON_MASTERY_THRESHOLD)) return state;
     const { week, index, day } = focus;
-    const wasComplete = day.tasks.length > 0 && isDayDone(day);
+    const wasComplete = (day.mastery?.total ?? 0) >= 80 || (day.tasks.length > 0 && isDayDone(day));
     const kinds = day.tasks.map((task) => task.kind);
     const today = dayKey();
     const done = [...new Set([...(state.done[today] ?? []), ...kinds])];
     const next = patchCourse(state, (course) =>
       patchWeek(course, week.number, (current) =>
-        patchDay(current, index, (currentDay) => ({ ...currentDay, done: [...new Set([...currentDay.done, ...kinds])] })),
+        patchDay(current, index, (currentDay) => ({
+          ...currentDay,
+          done: [...new Set([...currentDay.done, ...kinds])],
+          mastery: { ...mastery, completedOn: dayKey() },
+        })),
       ),
     );
     awarded = wasComplete ? 0 : 25 + kinds.length * 5;
@@ -261,6 +302,7 @@ export function toggleTask(week: number, day: number, kind: TaskKind) {
     const today = dayKey();
     const current = state.course?.weeks.find((w) => w.number === week)?.days[day];
     if (!current) return state;
+    if (current.guided) return state;
     const on = !current.done.includes(kind);
     const log = (state.done[today] ?? []).filter((k) => k !== kind);
     const next = patchCourse(state, (c) =>

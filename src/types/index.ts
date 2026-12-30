@@ -159,6 +159,17 @@ export interface CourseDay {
   tasks: ScheduledTask[];
   done: TaskKind[];
   content: DayContent;
+  guided?: boolean;
+  mastery?: LessonMastery;
+}
+
+export interface LessonMastery {
+  recall: number;
+  listening: number;
+  speaking: number;
+  writing: number;
+  total: number;
+  completedOn: string;
 }
 
 export interface Mistake {

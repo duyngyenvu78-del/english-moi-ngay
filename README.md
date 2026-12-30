@@ -30,8 +30,9 @@ Sửa `public/icons/icon.svg` rồi chạy `node scripts/icons.mjs` để tạo 
 ## Khóa học theo tuần
 
 - App tự xếp sẵn Tuần 1–4 (không cần key). Thứ 2–7 học, Chủ nhật kiểm tra; nút làm bài dùng được bất cứ lúc nào.
-- Nút bắt đầu ở Trang chủ mở buổi học 4 bước: học từ/ngữ pháp có SRS, nghe hội thoại hoặc nhạc có transcript và tốc độ, luyện nói với gia sư, viết 2–3 câu rồi xem tổng kết.
+- Nút bắt đầu ở Trang chủ mở buổi học 5 chặng: ôn gợi nhớ, học từ/ngữ pháp i+1 có SRS, nghe và shadowing, luyện nói/viết với gia sư, rồi tổng kết.
 - Buổi học lưu tiến độ và XP vào activity hiện có; dữ liệu tiếp tục dùng khóa `english-studio:v1`. Lịch có thể chọn 15/30/45/60 phút mỗi ngày.
+- Buổi học mới ôn chủ động 3–5 mục đã học, điều chỉnh i+1 theo kết quả gần đây và yêu cầu đạt ít nhất 80% ở từng kỹ năng (gợi nhớ, nghe/nhại, nói, viết) trước khi ghi nhận hoàn thành. Bài cũ được nâng cấp bằng trường tùy chọn; dữ liệu tiến độ đã lưu không bị xóa.
 - Đạt ngưỡng (mặc định 75%, đổi trong Cá nhân) thì mở tuần sau. Trượt thì phải xong gói ôn tập rồi mới thi lại.
 - Đề được sinh từ nội dung của tuần (`src/lib/exam.ts`). Gemini chỉ xếp lịch, chấm 2 câu viết và phân tích lỗi.
 - Khóa chỉ là cơ chế tự kỷ luật: dữ liệu nằm trong `localStorage` nên người dùng vẫn sửa được.
