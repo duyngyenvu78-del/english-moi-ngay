@@ -19,7 +19,7 @@ export function AdjustSheet({ profile: initial, onClose, onDone }: { profile: St
       <p className="text-sm font-semibold">Mục tiêu</p>
       <Chips wrap options={(Object.keys(GOALS) as StudyGoal[]).map((g) => ({ value: g, label: GOALS[g] }))} value={profile.goal} onChange={(goal) => set({ goal })} />
       <p className="text-sm font-semibold">Cường độ</p>
-      <Chips wrap options={([15, 30, 60] as const).map((m) => ({ value: m, label: `${m} phút` }))} value={profile.minutes} onChange={(minutes) => set({ minutes })} />
+      <Chips wrap options={([15, 30, 45, 60] as const).map((m) => ({ value: m, label: `${m} phút` }))} value={profile.minutes} onChange={(minutes) => set({ minutes })} />
       <p className="text-sm font-semibold">Ngày bận (không xếp bài)</p>
       <div className="flex flex-wrap gap-2">
         {WEEKDAYS.slice(0, 6).map((day, i) => (

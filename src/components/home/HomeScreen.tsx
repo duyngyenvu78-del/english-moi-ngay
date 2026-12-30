@@ -22,7 +22,9 @@ const SKILLS: { href: string; icon: IconName; label: string; kinds: TaskKind[]; 
   { href: "/learn?m=speaking", icon: "mic", label: "Đọc & Nói", kinds: ["read", "apply", "challenge"], tone: "from-[#0ea5e9] to-[#0369a1]" },
   { href: "/learn?m=grammar", icon: "puzzle", label: "Ngữ pháp", kinds: ["grammar"], tone: "from-[#10b981] to-[#047857]" },
   { href: "/learn?m=dialogue", icon: "chat", label: "Hội thoại", kinds: ["dialogue"], tone: "from-[#f59e0b] to-[#d97706]" },
-  { href: "/tutor", icon: "bot", label: "AI Agent", kinds: ["tutor"], tone: "from-[#475569] to-[#1e293b]" },
+  { href: "/learn?m=writing", icon: "book", label: "Viết ngắn", kinds: ["apply", "tutor"], tone: "from-[#8b5cf6] to-[#6d28d9]" },
+  { href: "/tutor", icon: "bot", label: "AI Tutor", kinds: ["tutor", "dialogue"], tone: "from-[#475569] to-[#1e293b]" },
+  { href: "/learn?m=mistakes", icon: "refresh", label: "Sổ tay lỗi sai", kinds: ["review"], tone: "from-[#f59e0b] to-[#d97706]" },
 ];
 
 const greeting = (hour: number) => (hour < 11 ? "Chào buổi sáng" : hour < 18 ? "Chào buổi chiều" : "Chào buổi tối");
@@ -113,6 +115,7 @@ export function HomeScreen() {
               {[
                 ["Từ mới", `${newWords}/${settings.dailyWords}`],
                 ["Phút học", `${minutes}/${settings.dailyMinutes}`],
+                ["XP hôm nay", `${today?.xp ?? 0} XP`],
                 ["Đã thuộc", `${masteredCount(state)} từ`],
               ].map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-2">
@@ -145,7 +148,7 @@ export function HomeScreen() {
 
       <section className="space-y-3">
         <h2 className="font-bold">Kỹ năng</h2>
-        <nav aria-label="Truy cập nhanh" className="grid grid-cols-3 gap-3 lg:grid-cols-6">
+        <nav aria-label="Truy cập nhanh" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {SKILLS.map((skill) => {
             const tasks = week?.days.flatMap((d) => d.tasks.filter((t) => skill.kinds.includes(t.kind)).map((t) => d.done.includes(t.kind))) ?? [];
             const done = tasks.filter(Boolean).length;

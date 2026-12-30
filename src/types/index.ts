@@ -43,6 +43,7 @@ export interface DayActivity {
   minutes: number;
   messages: number;
   quizzes: number;
+  xp?: number;
 }
 
 export interface Settings {
@@ -215,7 +216,7 @@ export type StudyGoal = "talk" | "media" | "work";
 export interface StudyProfile {
   level: Level;
   goal: StudyGoal;
-  minutes: 15 | 30 | 60;
+  minutes: 15 | 30 | 45 | 60;
   time: string;
 }
 

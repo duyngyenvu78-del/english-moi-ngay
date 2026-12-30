@@ -25,14 +25,15 @@ export function Mission() {
         : nextDay >= 0
           ? { href: "/plan", text: "Học trước ngày tiếp theo", day: null }
           : { href: "/plan", text: "Xem lịch tuần", day: null };
+  const lessonAction = !blocked && next ? { href: "/learn?session=today", text: "Bắt đầu học ngay", day: index } : action;
 
   return (
     <section aria-label="Nhiệm vụ hôm nay" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#6d55f5] via-[#5b45e8] to-[#3b27b0] p-5 text-white shadow-glow">
       <div aria-hidden className="absolute -top-10 -right-10 size-40 rounded-full bg-white/10" />
-      <p className="text-xs font-bold tracking-widest text-white/75 uppercase">Nhiệm vụ hôm nay do AI giao</p>
+      <p className="text-xs font-bold tracking-widest text-white/75 uppercase">Buổi học hôm nay do AI chuẩn bị</p>
       <h2 className="mt-1 text-xl font-extrabold">{blocked ? "Ôn lại phần còn yếu" : next ? day.theme : "Bạn đã xong phần hôm nay"}</h2>
       <p className="text-sm text-white/75">
-        Tuần {week.number} · {WEEKDAYS[index]}
+        Tuần {week.number} · {WEEKDAYS[index]} · {state.course?.profile.minutes ?? state.settings.dailyMinutes} phút
         {index < weekdayIndex() && next && !blocked && " · học bù"}
       </p>
       {!blocked && day.tasks.length > 0 && (
@@ -52,11 +53,11 @@ export function Mission() {
         </ul>
       )}
       <Link
-        href={action.href}
-        onClick={() => action.day !== null && startTask(action.day)}
+        href={lessonAction.href}
+        onClick={() => lessonAction.day !== null && startTask(lessonAction.day)}
         className="relative mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white text-sm font-bold text-[#3b27b0] transition hover:-translate-y-0.5 active:scale-[0.97]"
       >
-        {action.text} <Icon name="arrow" className="size-4" />
+        {lessonAction.text} <Icon name="arrow" className="size-4" />
       </Link>
     </section>
   );

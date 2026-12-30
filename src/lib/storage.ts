@@ -42,7 +42,7 @@ const EMPTY: AppState = {
   placementSkipped: false,
 };
 
-const EMPTY_DAY: DayActivity = { reviews: 0, newWords: 0, minutes: 0, messages: 0, quizzes: 0 };
+const EMPTY_DAY: DayActivity = { reviews: 0, newWords: 0, minutes: 0, messages: 0, quizzes: 0, xp: 0 };
 
 let cache: AppState | null = null;
 let saveFailed = false;
@@ -116,7 +116,7 @@ export function updateSettings(patch: Partial<Settings>) {
 export function bumpActivity(state: AppState, patch: Partial<DayActivity>): AppState {
   const today = dayKey();
   const day = { ...EMPTY_DAY, ...state.activity[today] };
-  for (const k of Object.keys(patch) as (keyof DayActivity)[]) day[k] += patch[k] ?? 0;
+  for (const k of Object.keys(patch) as (keyof DayActivity)[]) day[k] = (day[k] ?? 0) + (patch[k] ?? 0);
   return { ...state, activity: { ...state.activity, [today]: day } };
 }
 

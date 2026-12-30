@@ -11,6 +11,7 @@ import { MistakeNotebook } from "./MistakeNotebook";
 import { PronunciationModule } from "./PronunciationModule";
 import { SpeakingModule } from "./SpeakingModule";
 import { VocabModule } from "./VocabModule";
+import { GuidedLesson } from "./GuidedLesson";
 
 const MODULES = [
   {
@@ -81,8 +82,11 @@ const MODULES = [
 
 export function LearnScreen() {
   const router = useRouter();
-  const requested = useSearchParams().get("m");
+  const searchParams = useSearchParams();
+  const requested = searchParams.get("m");
   const current = MODULES.find((m) => m.value === requested) ?? MODULES[0];
+
+  if (searchParams.get("session") === "today") return <GuidedLesson />;
 
   return (
     <div className="space-y-4 p-4">

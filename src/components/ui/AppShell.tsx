@@ -13,9 +13,9 @@ import { StatusBanners } from "./StatusBanners";
 
 const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Trang chủ", icon: "home" },
-  { href: "/learn", label: "Học", icon: "book" },
-  { href: "/tutor", label: "AI Agent", icon: "spark" },
   { href: "/plan", label: "Lộ trình", icon: "calendar" },
+  { href: "/learn", label: "Học tập", icon: "book" },
+  { href: "/tutor", label: "AI Tutor", icon: "spark" },
   { href: "/profile", label: "Cá nhân", icon: "user" },
 ];
 

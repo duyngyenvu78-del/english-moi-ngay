@@ -22,7 +22,7 @@ const nullable = (check: Check): Check => (v) => v === null || check(v);
 const level = oneOf(...LEVELS);
 const kind: Check = (v) => typeof v === "string" && v in TASKS;
 const sentence: Check = (v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < SENTENCES.length;
-const profile = shape({ level, goal: oneOf("talk", "media", "work"), minutes: oneOf(15, 30, 60), time: str });
+const profile = shape({ level, goal: oneOf("talk", "media", "work"), minutes: oneOf(15, 30, 45, 60), time: str });
 const task = shape({ kind, title: str, minutes: num });
 
 const day = shape({
@@ -77,7 +77,7 @@ const FIELDS: Record<keyof AppState, Check> = {
   words: list(word),
   srs: dict(shape({ stage: num, due: str, reviews: num, lapses: num, learnedOn: str })),
   recentGrades: opt(list(oneOf("again", "hard", "good", "easy"))),
-  activity: opt(dict(shape({ reviews: num, newWords: num, minutes: num, messages: num, quizzes: num }))),
+  activity: opt(dict(shape({ reviews: num, newWords: num, minutes: num, messages: num, quizzes: num, xp: opt(num) }))),
   planTicks: opt(dict(bool)),
   selfTests: opt(dict(num)),
   chats: opt(dict(list(shape({ id: str, role: oneOf("user", "ai"), text: str, vi: opt(str), correction: opt(isObject), demo: opt(bool) })))),

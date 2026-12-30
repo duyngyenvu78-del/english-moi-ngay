@@ -39,7 +39,7 @@ export const GOALS: Record<StudyGoal, string> = { talk: "Giao tiếp", media: "N
 export const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
 export const weekdayIndex = (date = new Date()) => (date.getDay() + 6) % 7;
 
-/* Monday to Saturday, by priority: 15 minutes takes 2 tasks, 30 takes 3, 60 takes 5. */
+/* Monday to Saturday: task count scales with the selected daily study time. */
 const TEMPLATES: Record<StudyGoal, TaskKind[][]> = {
   talk: [
     ["vocab", "dialogue", "apply", "review", "read"],
@@ -68,8 +68,8 @@ const TEMPLATES: Record<StudyGoal, TaskKind[][]> = {
 };
 
 const THEMES = ["Khởi động tuần", "Luyện tai", "Mẫu câu", "Mở rộng vốn từ", "Giao tiếp", "Tổng ôn"];
-const COUNT = { 15: 2, 30: 3, 60: 5 } as const;
-const WORDS_PER_VOCAB_DAY = { 15: 4, 30: 6, 60: 8 } as const;
+const COUNT = { 15: 2, 30: 3, 45: 4, 60: 5 } as const;
+const WORDS_PER_VOCAB_DAY = { 15: 4, 30: 6, 45: 7, 60: 8 } as const;
 
 /** Content gets one CEFR step harder for every three weeks passed. */
 export const weekLevel = (profile: StudyProfile, week: number): Level =>
@@ -232,6 +232,28 @@ export function markDone(...kinds: TaskKind[]) {
     const fresh = kinds.filter((k) => !log.includes(k));
     return bumpActivity({ ...next, done: { ...next.done, [today]: [...log, ...fresh] } }, {});
   });
+}
+
+/** Completes the guided four-step session once and awards its XP exactly once. */
+export function completeGuidedSession(): number {
+  let awarded = 0;
+  update((state) => {
+    const focus = focusDay(state);
+    if (!focus) return state;
+    const { week, index, day } = focus;
+    const wasComplete = day.tasks.length > 0 && isDayDone(day);
+    const kinds = day.tasks.map((task) => task.kind);
+    const today = dayKey();
+    const done = [...new Set([...(state.done[today] ?? []), ...kinds])];
+    const next = patchCourse(state, (course) =>
+      patchWeek(course, week.number, (current) =>
+        patchDay(current, index, (currentDay) => ({ ...currentDay, done: [...new Set([...currentDay.done, ...kinds])] })),
+      ),
+    );
+    awarded = wasComplete ? 0 : 25 + kinds.length * 5;
+    return bumpActivity({ ...next, done: { ...state.done, [today]: done } }, { xp: awarded });
+  });
+  return awarded;
 }
 
 export function toggleTask(week: number, day: number, kind: TaskKind) {
