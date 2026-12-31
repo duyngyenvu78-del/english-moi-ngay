@@ -7,6 +7,8 @@ import { PLACEMENT } from "@/data/placement";
 import { activeWeek, applyPlacement } from "@/lib/course";
 import { dayKey } from "@/lib/date";
 import { PLACEMENT_SKILLS, scorePlacement } from "@/lib/placement";
+import { createLearnerProfile } from "@/lib/learner-profile";
+import { addNotes } from "@/lib/notebook";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { update, useAppState } from "@/lib/storage";
 
@@ -16,7 +18,7 @@ const ORDER = PLACEMENT.map((q, i) => q.options.map((_, n) => (n + i * 3 + 1) % 
 export function PlacementTest({ onClose }: { onClose: () => void }) {
   const { course } = useAppState();
   const [step, setStep] = useState(-1);
-  const [right, setRight] = useState<boolean[]>([]);
+  const [right, setRight] = useState<(boolean | null)[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
   const [script, setScript] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -28,7 +30,19 @@ export function PlacementTest({ onClose }: { onClose: () => void }) {
   useEffect(() => stopSpeaking, []);
 
   const next = () => {
-    const answers = [...right, picked === q.answer];
+    const answer = picked === -1 ? null : picked === q.answer;
+    const answers = [...right, answer];
+    if (answer !== true) {
+      addNotes([{
+        tag: q.skill === "reflex" ? "test" : q.skill,
+        key: `diagnostic:${q.topic}`,
+        prompt: q.topic,
+        wrong: answer === null ? "Em chưa biết" : q.options[picked!],
+        right: q.options[q.answer],
+        note: answer === null ? "Chủ động đánh dấu chưa biết trong bài chẩn đoán." : "Lỗ hổng được phát hiện trong bài chẩn đoán.",
+        say: q.say,
+      }]);
+    }
     stopSpeaking();
     setRight(answers);
     setPicked(null);
@@ -38,7 +52,12 @@ export function PlacementTest({ onClose }: { onClose: () => void }) {
     if (following?.say) speak(following.say);
     if (!following) {
       const { level, correct, total } = scorePlacement(answers);
-      update((s) => ({ ...s, placement: { date: dayKey(), level, correct, total } }));
+      update((s) => ({
+        ...s,
+        placement: { date: dayKey(), level, correct, total, answers },
+        learnerProfile: createLearnerProfile(PLACEMENT.map((question, i) => ({ skill: question.skill, topic: question.topic, correct: answers[i] }))),
+        placementSkipped: false,
+      }));
     }
   };
 
@@ -54,8 +73,8 @@ export function PlacementTest({ onClose }: { onClose: () => void }) {
 
         {step < 0 && (
           <Card className="space-y-3">
-            <p className="text-sm">{PLACEMENT.length} câu, khoảng 2–3 phút: từ vựng theo ngữ cảnh, ngữ pháp thực tế và nghe ngắn (bật loa nhé).</p>
-            <p className="text-sm text-slate-500">Không biết thì chọn “Tôi chưa biết”, đừng đoán để lịch học đúng sức hơn.</p>
+            <p className="text-sm">{PLACEMENT.length} câu, khoảng 3 phút: từ vựng, ngữ pháp, nghe, nói cơ bản và phản xạ hội thoại.</p>
+            <p className="text-sm text-slate-500">Không biết thì chọn “Em chưa biết câu này”; mình sẽ dựa vào đó để bắt đầu đúng chỗ.</p>
             <Button className="w-full" onClick={() => setStep(0)}>
               Bắt đầu
             </Button>
@@ -90,7 +109,7 @@ export function PlacementTest({ onClose }: { onClose: () => void }) {
                   onClick={() => setPicked(i)}
                   className={`min-h-12 rounded-xl border px-4 py-2 text-left text-sm font-medium ${picked === i ? "border-brand bg-indigo-50 text-indigo-800" : "border-slate-200 bg-surface"}`}
                 >
-                  {i < 0 ? "Tôi chưa biết" : q.options[i]}
+                  {i < 0 ? "Em chưa biết câu này" : q.options[i]}
                 </button>
               ))}
             </div>
@@ -105,7 +124,7 @@ export function PlacementTest({ onClose }: { onClose: () => void }) {
             <Card className="animate-pop space-y-1 text-center">
               <p className="text-sm text-slate-500">Trình độ gợi ý</p>
               <p role="status" className="text-5xl font-extrabold text-indigo-600">
-                {result.level}
+                {createLearnerProfile(PLACEMENT.map((question, i) => ({ skill: question.skill, topic: question.topic, correct: right[i] }))).level} · {result.level}
               </p>
               <p className="text-sm">
                 Đúng {result.correct}/{result.total} câu
@@ -117,7 +136,7 @@ export function PlacementTest({ onClose }: { onClose: () => void }) {
                   <p className="flex justify-between text-sm font-semibold">
                     <span>{PLACEMENT_SKILLS[s.skill]}</span>
                     <span>
-                      {s.got}/{s.max}
+                      {s.got}/{s.max} · chưa biết {s.unknown}
                     </span>
                   </p>
                   <Progress value={s.got} max={s.max} label={PLACEMENT_SKILLS[s.skill]} />

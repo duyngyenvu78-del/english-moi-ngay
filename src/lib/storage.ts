@@ -40,6 +40,7 @@ const EMPTY: AppState = {
   writing: {},
   placement: null,
   placementSkipped: false,
+  learnerProfile: null,
 };
 
 const EMPTY_DAY: DayActivity = { reviews: 0, newWords: 0, minutes: 0, messages: 0, quizzes: 0, xp: 0 };

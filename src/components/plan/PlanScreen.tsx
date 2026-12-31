@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Icon } from "@/components/ui/Icons";
 import { Button, Card, Chips, PageHeader } from "@/components/ui/kit";
 import { update, useAppState } from "@/lib/storage";
+import { SKILL_NAMES } from "@/lib/learner-profile";
 import { PlacementTest } from "./PlacementTest";
 import { Gatekeeper } from "./Gatekeeper";
 import { Immersion } from "./Immersion";
@@ -21,7 +22,8 @@ export function PlanScreen() {
   const requested = useSearchParams().get("view");
   const current = VIEWS.find((v) => v.value === requested) ?? VIEWS[0];
 
-  const { placement, placementSkipped } = useAppState();
+  const { placement, placementSkipped, learnerProfile } = useAppState();
+  const weakest = learnerProfile && (Object.keys(SKILL_NAMES) as (keyof typeof SKILL_NAMES)[]).sort((a, b) => learnerProfile.skills[a].score - learnerProfile.skills[b].score)[0];
   const [testing, setTesting] = useState(false);
 
   return (
@@ -39,6 +41,12 @@ export function PlanScreen() {
         value={current.value}
         onChange={(view) => router.replace(`/plan?view=${view}`, { scroll: false })}
       />
+      {current.value === "mine" && learnerProfile && weakest && (
+        <Card className="space-y-1 border-indigo-100 bg-indigo-50/70 py-3">
+          <p className="text-xs font-bold tracking-wide text-indigo-700">NHẬN XÉT TỪ GIA SƯ AI</p>
+          <p className="text-sm text-slate-700">Bạn đang cần củng cố <strong>{SKILL_NAMES[weakest]}</strong> nhất ({learnerProfile.skills[weakest].score}%). Lộ trình ưu tiên phần này trong buổi học hôm nay.</p>
+        </Card>
+      )}
       {current.value === "mine" &&
         (placement || placementSkipped ? (
           <Button variant="ghost" className="w-full" onClick={() => setTesting(true)}>

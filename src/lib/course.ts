@@ -10,6 +10,7 @@ import {
   type CourseWeek,
   type Level,
   type LessonMastery,
+  type LearnerSkill,
   type Mistake,
   type ReviewPack,
   type StudyGoal,
@@ -21,6 +22,7 @@ import { dayKey } from "./date";
 import { bumpActivity, getState, update } from "./storage";
 import { assert, withFallback } from "./tutor";
 import { allWords, defaultLevel } from "./words";
+import { recordSkillPerformance } from "./learner-profile";
 
 export const TASKS: Record<TaskKind, { icon: string; label: string; href: string }> = {
   vocab: { icon: "cards", label: "Từ vựng mới", href: "/learn?m=vocab" },
@@ -197,7 +199,20 @@ export function focusDay(state: AppState) {
   const week = activeWeek(state.course);
   const { focus } = state.course;
   const index = focus && focus.week === week.number && focus.date === dayKey() ? focus.day : missionIndex(week);
-  return { week, index, day: week.days[index] };
+  const day = week.days[index];
+  if (!state.learnerProfile || !day) return { week, index, day };
+  const skill = (kind: TaskKind): LearnerSkill | null =>
+    kind === "vocab" || kind === "review" ? "vocab" :
+    kind === "grammar" ? "grammar" :
+    kind === "listening" || kind === "shadowing" ? "listening" :
+    kind === "read" || kind === "apply" || kind === "challenge" ? "speaking" :
+    kind === "dialogue" || kind === "tutor" ? "reflex" : null;
+  const tasks = [...day.tasks].sort((a, b) => {
+    const aSkill = skill(a.kind);
+    const bSkill = skill(b.kind);
+    return (aSkill ? state.learnerProfile!.skills[aSkill].score : 101) - (bSkill ? state.learnerProfile!.skills[bSkill].score : 101);
+  });
+  return { week, index, day: { ...day, tasks } };
 }
 
 function patchCourse(state: AppState, fn: (course: Course) => Course): AppState {
@@ -292,7 +307,11 @@ export function completeGuidedSession(mastery: Omit<LessonMastery, "completedOn"
       ),
     );
     awarded = wasComplete ? 0 : 25 + kinds.length * 5;
-    return bumpActivity({ ...next, done: { ...state.done, [today]: done } }, { xp: awarded });
+    const profile = recordSkillPerformance(state.learnerProfile, "vocab", mastery.recall, day.theme);
+    const withListening = recordSkillPerformance(profile, "listening", mastery.listening, day.theme);
+    const withSpeaking = recordSkillPerformance(withListening, "speaking", mastery.speaking, day.theme);
+    const withWriting = recordSkillPerformance(withSpeaking, "grammar", mastery.writing, day.theme);
+    return bumpActivity({ ...next, learnerProfile: withWriting, done: { ...state.done, [today]: done } }, { xp: awarded });
   });
   return awarded;
 }

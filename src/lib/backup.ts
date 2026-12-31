@@ -1,6 +1,6 @@
 /** Export / import of everything the app keeps, with strict checks so a bad file can't break it. */
 import { SENTENCES } from "@/data/conversations";
-import { LEVELS, type AppState } from "@/types";
+import { LEVELS, type AppState, type LearnerSkill } from "@/types";
 import { TASKS } from "./course";
 import { dayKey } from "./date";
 import { replaceState } from "./storage";
@@ -20,6 +20,7 @@ const opt = (check: Check): Check => (v) => v === undefined || check(v);
 const nullable = (check: Check): Check => (v) => v === null || check(v);
 
 const level = oneOf(...LEVELS);
+const learnerLevel = oneOf("A0", ...LEVELS);
 const kind: Check = (v) => typeof v === "string" && v in TASKS;
 const sentence: Check = (v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < SENTENCES.length;
 const profile = shape({ level, goal: oneOf("talk", "media", "work"), minutes: oneOf(15, 30, 45, 60), time: str });
@@ -72,6 +73,14 @@ const settings = shape({
   avatar: opt(str),
   passScore: opt(num),
 });
+const learnerProfile = shape({
+  level: learnerLevel,
+  skills: shape(Object.fromEntries((["vocab", "grammar", "listening", "speaking", "reflex"] as LearnerSkill[]).map((skill) => [skill, shape({ score: num, attempts: num, correct: num, consecutiveErrors: num })]))),
+  masteredTopics: list(str),
+  gaps: list(str),
+  recallSpeed: num,
+  diagnosedOn: str,
+});
 
 /** One entry per AppState field, so adding a field without a check is a type error. */
 const FIELDS: Record<keyof AppState, Check> = {
@@ -107,8 +116,9 @@ const FIELDS: Record<keyof AppState, Check> = {
       }),
     ),
   ),
-  placement: opt(nullable(shape({ date: str, level, correct: num, total: num }))),
+  placement: opt(nullable(shape({ date: str, level, correct: num, total: num, answers: opt(list((v) => typeof v === "boolean" || v === null)) }))),
   placementSkipped: opt(bool),
+  learnerProfile: opt(nullable(learnerProfile)),
 };
 
 export interface Backup {

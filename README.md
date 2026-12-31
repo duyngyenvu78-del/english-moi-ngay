@@ -45,7 +45,8 @@ Sửa `public/icons/icon.svg` rồi chạy `node scripts/icons.mjs` để tạo 
 ## Sao lưu, kiểm tra đầu vào, sổ tay
 
 - Cá nhân → Quản lý dữ liệu: xuất/khôi phục JSON. API key chỉ vào file khi bạn tick chọn.
-- Kiểm tra đầu vào (tab Lộ trình hoặc Cá nhân): 10 câu trong `src/data/placement.ts`, ngưỡng cấp độ ở `src/lib/placement.ts`.
+- Kiểm tra đầu vào tự mở lần đầu, gồm 10 câu thuộc 5 kỹ năng (từ vựng, ngữ pháp, nghe, nói, phản xạ); có lựa chọn “Em chưa biết câu này”. Hồ sơ kỹ năng và điểm yếu được lưu cùng dữ liệu `english-studio:v1`.
+- Kiểm tra lại ở Trang chủ hoặc tab Lộ trình; điểm sai được đưa vào Sổ tay lỗi và được ưu tiên trong thứ tự nhiệm vụ tiếp theo.
 - Sổ tay lỗi sai và Luyện viết nằm trong tab Học. Sổ tay giữ tối đa 300 mục.
 - Thêm trường mới vào `AppState` thì khai báo luôn trong `src/lib/backup.ts` (TypeScript sẽ báo nếu quên).
 

@@ -15,6 +15,8 @@ import { allWords, defaultLevel, masteredCount } from "@/lib/words";
 import type { TaskKind } from "@/types";
 import { DailyRing } from "./DailyRing";
 import { Mission } from "./Mission";
+import { PlacementTest } from "@/components/plan/PlacementTest";
+import { SKILL_NAMES } from "@/lib/learner-profile";
 
 const SKILLS: { href: string; icon: IconName; label: string; kinds: TaskKind[]; tone: string }[] = [
   { href: "/learn?m=vocab", icon: "cards", label: "Từ vựng", kinds: ["vocab", "review"], tone: "from-[#7c5cff] to-[#5b45e8]" },
@@ -33,11 +35,17 @@ export function HomeScreen() {
   const state = useAppState();
   const { settings, course } = state;
   const [revealed, setRevealed] = useState(false);
+  const [diagnosing, setDiagnosing] = useState(false);
+  const [diagnosticDismissed, setDiagnosticDismissed] = useState(false);
   const [now] = useState(() => new Date());
   const week = course ? activeWeek(course) : null;
   const progress = week ? weekProgress(week) : null;
   const due = allWords(state).filter((w) => isDue(state.srs[w.id])).length;
   const today = state.activity[dayKey()];
+  const learner = state.learnerProfile;
+  const weakSkill = learner
+    ? (Object.keys(SKILL_NAMES) as (keyof typeof SKILL_NAMES)[]).sort((a, b) => learner.skills[a].score - learner.skills[b].score)[0]
+    : null;
   const newWords = today?.newWords ?? 0;
   const minutes = Math.round(today?.minutes ?? 0);
   const challenge = CHALLENGES[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000) % CHALLENGES.length];
@@ -53,11 +61,12 @@ export function HomeScreen() {
           <h1 className="truncate text-lg font-extrabold lg:text-2xl">{settings.name.trim() || "Bạn học chăm"}</h1>
         </div>
         <p title="Trình độ" className="rounded-full bg-indigo-50 px-2.5 py-1.5 text-sm font-bold text-indigo-700">
-          {week?.level ?? defaultLevel(state)}
+          {learner?.level ?? week?.level ?? defaultLevel(state)}
         </p>
         <p title="Chuỗi ngày học" className="flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-1.5 text-sm font-bold text-orange-600">
           <Icon name="flame" className="size-4" /> {streak(state)}
         </p>
+        <p title="XP hôm nay" className="hidden rounded-full bg-emerald-100 px-2.5 py-1.5 text-sm font-bold text-emerald-700 sm:block">{today?.xp ?? 0} XP</p>
         <button
           type="button"
           aria-label="Đổi giao diện sáng/tối"
@@ -71,6 +80,14 @@ export function HomeScreen() {
 
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
+          {learner && weakSkill && (
+            <Card className="border-indigo-100 bg-indigo-50/70 py-3">
+              <p className="text-xs font-bold tracking-wide text-indigo-700">NHẬN XÉT TỪ GIA SƯ AI</p>
+              <p className="mt-1 text-sm text-slate-700">
+                Hiện bạn đang yếu nhất ở <strong>{SKILL_NAMES[weakSkill]}</strong> ({learner.skills[weakSkill].score}%). Hôm nay mình sẽ ưu tiên vá phần này trước khi qua bài mới.
+              </p>
+            </Card>
+          )}
           <Mission />
 
           {week && progress && (
@@ -146,9 +163,36 @@ export function HomeScreen() {
         </div>
       </div>
 
-      <section className="space-y-3">
-        <h2 className="font-bold">Kỹ năng</h2>
-        <nav aria-label="Truy cập nhanh" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {learner && (
+        <Card className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-bold">Bản đồ kỹ năng</h2>
+              <p className="text-xs text-slate-500">Điểm yếu hiện tại được ưu tiên trong lộ trình.</p>
+            </div>
+            <button type="button" onClick={() => setDiagnosing(true)} className="text-xs font-semibold text-indigo-700">Đánh giá lại</button>
+          </div>
+          <div className="space-y-2.5">
+            {(Object.keys(SKILL_NAMES) as (keyof typeof SKILL_NAMES)[]).map((skill) => {
+              const score = learner.skills[skill].score;
+              const color = score < 45 ? "bg-rose-500" : score < 75 ? "bg-amber-500" : "bg-emerald-500";
+              return (
+                <div key={skill} className="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-2 text-xs">
+                  <span className="font-medium">{SKILL_NAMES[skill]}</span>
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div className={`h-full rounded-full transition-[width] duration-700 ${color}`} style={{ width: `${score}%` }} />
+                  </div>
+                  <span className="text-right font-bold">{score}%</span>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
+
+      <details className="group rounded-2xl border border-slate-200/70 bg-surface p-4 shadow-soft">
+        <summary className="list-none font-bold marker:hidden">Luyện thêm tự do <span className="float-right text-xs font-medium text-slate-500 group-open:hidden">Mở danh sách</span></summary>
+        <nav aria-label="Luyện thêm tự do" className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {SKILLS.map((skill) => {
             const tasks = week?.days.flatMap((d) => d.tasks.filter((t) => skill.kinds.includes(t.kind)).map((t) => d.done.includes(t.kind))) ?? [];
             const done = tasks.filter(Boolean).length;
@@ -169,7 +213,7 @@ export function HomeScreen() {
             );
           })}
         </nav>
-      </section>
+      </details>
 
       <Link href="/plan?view=immersion" className="block">
         <Card className="space-y-2">
@@ -180,6 +224,12 @@ export function HomeScreen() {
           <Progress value={completedDays(state.planTicks)} max={30} label="Tiến độ 30 ngày" />
         </Card>
       </Link>
+      {(diagnosing || (!learner && !diagnosticDismissed)) && (
+        <PlacementTest onClose={() => {
+          setDiagnosing(false);
+          setDiagnosticDismissed(true);
+        }} />
+      )}
     </div>
   );
 }

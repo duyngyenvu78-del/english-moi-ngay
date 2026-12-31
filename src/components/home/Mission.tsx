@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui/Icons";
 import { focusDay, isDayDone, startTask, TASKS, WEEKDAYS, weekProgress, weekdayIndex } from "@/lib/course";
 import { useAppState } from "@/lib/storage";
+import { SKILL_NAMES } from "@/lib/learner-profile";
 import { LEVELS } from "@/types";
 
 /** The hero card: what the AI assigned for today, and one button to start it. */
@@ -21,6 +22,8 @@ export function Mission() {
   const accuracy = recent.length ? recent.filter((grade) => grade === "good" || grade === "easy").length / recent.length : null;
   const plannedIndex = LEVELS.indexOf(week.level);
   const inputLevel = LEVELS[accuracy !== null && accuracy < 0.6 ? Math.max(0, plannedIndex - 1) : accuracy !== null && accuracy >= 0.85 ? Math.min(LEVELS.length - 1, plannedIndex + 1) : plannedIndex];
+  const learner = state.learnerProfile;
+  const weakest = learner && (Object.keys(SKILL_NAMES) as (keyof typeof SKILL_NAMES)[]).sort((a, b) => learner.skills[a].score - learner.skills[b].score)[0];
 
   const action = blocked
     ? { href: "/plan?view=test", text: "Làm gói ôn tập", day: null }
@@ -42,6 +45,7 @@ export function Mission() {
         Tuần {week.number} · {WEEKDAYS[index]} · {state.course?.profile.minutes ?? state.settings.dailyMinutes} phút
         {index < weekdayIndex() && next && !blocked && " · học bù"}
       </p>
+      {weakest && <p className="mt-2 text-sm text-white/90">Gia sư chọn bài này để củng cố {SKILL_NAMES[weakest]} ({learner.skills[weakest].score}%) trước.</p>}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         {["SRS · Active Recall", `i+1 · ${inputLevel}`, "Shadowing", "Mastery Check"].map((method) => (
           <span key={method} className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/90">{method}</span>

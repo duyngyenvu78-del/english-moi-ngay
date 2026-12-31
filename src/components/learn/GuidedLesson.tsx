@@ -186,15 +186,6 @@ export function GuidedLesson() {
     setRecallResults((results) => [...results, correct]);
     gradeWord(current.word.id, correct ? "good" : "again");
     if (!correct) setMistakesSaved((count) => count + 1);
-    addNotes([{
-      tag: "vocab",
-      key: current.word.id,
-      prompt: current.word.meaning,
-      wrong: current.choices[answer],
-      right: current.word.word,
-      note: `Ôn lại ngữ cảnh: ${current.word.example}`,
-      say: current.word.example,
-    }]);
   };
 
   const nextRecall = () => {

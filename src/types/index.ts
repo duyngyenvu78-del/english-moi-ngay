@@ -1,5 +1,23 @@
 export const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 export type Level = (typeof LEVELS)[number];
+export type LearnerLevel = "A0" | Level;
+export type LearnerSkill = "vocab" | "grammar" | "listening" | "speaking" | "reflex";
+
+export interface SkillSnapshot {
+  score: number;
+  attempts: number;
+  correct: number;
+  consecutiveErrors: number;
+}
+
+export interface LearnerProfile {
+  level: LearnerLevel;
+  skills: Record<LearnerSkill, SkillSnapshot>;
+  masteredTopics: string[];
+  gaps: string[];
+  recallSpeed: number;
+  diagnosedOn: string;
+}
 
 export const TOPICS = {
   daily: "Giao tiếp hằng ngày",
@@ -102,6 +120,7 @@ export interface AppState {
   writing: Record<string, WritingEntry>;
   placement: Placement | null;
   placementSkipped: boolean;
+  learnerProfile: LearnerProfile | null;
 }
 
 export type NoteTag = "vocab" | "grammar" | "listening" | "speaking" | "test";
@@ -141,6 +160,7 @@ export interface Placement {
   level: Level;
   correct: number;
   total: number;
+  answers?: (boolean | null)[];
 }
 
 export type Skill = "vocab" | "grammar" | "listening" | "writing";

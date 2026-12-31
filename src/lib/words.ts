@@ -3,6 +3,7 @@ import { LEVELS, type AppState, type Grade, type Level, type Word } from "@/type
 import { dayKey } from "./date";
 import { withNotes } from "./notebook";
 import { review, isDue, isMastered, GRADE_LABELS } from "./srs";
+import { recordCorrectRecall } from "./learner-profile";
 import { bumpActivity, normalizeWord, update, type NewWord } from "./storage";
 
 export const allWords = (state: AppState): Word[] => [...SEED_WORDS, ...state.words];
@@ -48,6 +49,9 @@ export function gradeWord(id: string, grade: Grade) {
       ...state,
       srs: { ...state.srs, [id]: card },
       recentGrades: [...state.recentGrades, grade].slice(-50),
+      learnerProfile: grade === "good" || grade === "easy"
+        ? recordCorrectRecall(state.learnerProfile, "vocab", isMastered(card) ? allWords(state).find((w) => w.id === id)?.topic : undefined)
+        : state.learnerProfile,
     };
     const counted = bumpActivity(next, { reviews: 1, newWords: isNew ? 1 : 0 });
     const word = (grade === "again" || grade === "hard") && allWords(state).find((w) => w.id === id);
