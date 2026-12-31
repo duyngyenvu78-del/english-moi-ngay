@@ -88,8 +88,8 @@ export function GuidedLesson() {
   const [inputLevel] = useState(LEVELS[inputLevelIndex]);
   const [accuracyAtStart] = useState(recentAccuracy);
   const song = SONGS.find((item) => item.level === inputLevel) ?? SONGS[0];
-  const [step, setStep] = useState(0);
   const [recallCards] = useState(() => makeRecallQuestions(bank, state));
+  const [step, setStep] = useState(recallCards.length === 0 ? 1 : 0);
   const [recallIndex, setRecallIndex] = useState(0);
   const [recallPicked, setRecallPicked] = useState<number | null>(null);
   const [recallResults, setRecallResults] = useState<boolean[]>([]);
@@ -350,8 +350,15 @@ export function GuidedLesson() {
         <Progress value={step} max={STEPS.length - 1} label="Tiến độ buổi học" />
         <ol className="grid grid-cols-5 gap-1.5">
           {STEPS.map((label, index) => (
-            <li key={label} className={`rounded-lg px-1 py-2 text-center text-[10px] font-semibold sm:text-xs ${step === index ? "bg-brand text-white" : step > index ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
-              {label}
+            <li key={label}>
+              <button
+                type="button"
+                aria-current={step === index ? "step" : undefined}
+                onClick={() => setStep(index)}
+                className={`min-h-10 w-full rounded-lg px-1 py-2 text-center text-[10px] font-semibold sm:text-xs ${step === index ? "bg-brand text-white" : "bg-slate-100 text-slate-500"}`}
+              >
+                {label}
+              </button>
             </li>
           ))}
         </ol>
@@ -362,7 +369,7 @@ export function GuidedLesson() {
 
       <Card className="border-indigo-200 bg-indigo-50/80">
         <p className="text-xs font-bold tracking-wide text-indigo-700">✦ GIA SƯ AI HƯỚNG DẪN</p>
-        <p className="mt-1 text-sm leading-relaxed text-indigo-950">{adaptiveMode && step < 4 ? "Mình sẽ chia nhỏ phần này, dùng ví dụ quen thuộc hơn và luyện lại đúng chỗ bạn đang vướng. Không cần vội — mình ở đây đến khi bạn nắm chắc." : COACH[step]}</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-900">{adaptiveMode && step < 4 ? "Mình sẽ chia nhỏ phần này, dùng ví dụ quen thuộc hơn và luyện lại đúng chỗ bạn đang vướng. Không cần vội — mình ở đây đến khi bạn nắm chắc." : COACH[step]}</p>
         {notice && <p role="status" className="mt-2 text-xs text-amber-800">{notice}</p>}
       </Card>
 
@@ -376,6 +383,7 @@ export function GuidedLesson() {
             <h2 className="text-lg font-extrabold">Gọi lại kiến thức trước khi học mới</h2>
             <p className="text-sm text-slate-600">Từ đến hạn và từ bạn từng hay quên sẽ được ưu tiên. Hãy tự nhớ rồi chọn đáp án trước khi xem gợi ý.</p>
             {recallCards.length === 0 && <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-600">Chưa có thẻ cũ cần ôn — sau buổi đầu, mình sẽ tự đưa 3–5 mục vào lượt gợi nhớ kế tiếp.</p>}
+            {recallCards.length === 0 && <Button className="w-full" onClick={() => setStep(1)}>Bắt đầu học bài mới →</Button>}
             {recallCards.length > 0 && <Progress value={recallResults.length} max={recallCards.length} label="Tiến độ gợi nhớ" />}
           </Card>
           {recallCards.length > 0 && !recallDone && recallCards[recallIndex] && (
@@ -606,11 +614,11 @@ export function GuidedLesson() {
                 <input id="spoken-answer" value={spokenAnswer} onChange={(event) => { setSpokenAnswer(event.target.value); setSpeechResult(null); }} onKeyDown={(event) => { if (event.key === "Enter" && spokenAnswer.trim()) void evaluateSpeech(spokenAnswer.trim()); }} placeholder="I would like to…" className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-surface px-3 text-sm" />
                 <Button variant="soft" disabled={countWords(spokenAnswer) < 3 || speechBusy} onClick={() => void evaluateSpeech(spokenAnswer.trim())}>Chấm nói</Button>
               </div>
-              {speechText && <p className="mt-2 rounded-lg bg-white p-2 text-sm">Gia sư đã nghe: “{speechText}”</p>}
+              {speechText && <p className="mt-2 rounded-lg bg-surface p-2 text-sm">Gia sư đã nghe: “{speechText}”</p>}
               {speechBusy && <p className="text-xs text-slate-500">Gia sư đang nghe câu trả lời…</p>}
               {speechNotice && <p role="status" className="mt-2 text-xs text-slate-500">{speechNotice}</p>}
               {speechResult && (
-                <p role="status" className="mt-2 rounded-lg bg-white p-3 text-sm">
+                <p role="status" className="mt-2 rounded-lg bg-surface p-3 text-sm">
                   {speechResult.used && !speechResult.correction.hasError ? "Rất tự nhiên — bạn đã dùng đúng mẫu câu!" : "Ý của bạn đã rõ. Mình cùng sửa một chút để câu chuẩn và tự nhiên hơn nhé."} {speechResult.correction.explanation}
                   {speechResult.correction.hasError && <span className="mt-1 block font-semibold">Bản sửa: {speechResult.correction.corrected}<br />Native: {speechResult.correction.native}</span>}
                 </p>
@@ -661,11 +669,11 @@ export function GuidedLesson() {
       {step === 4 && (
         <Card className="animate-pop space-y-4 text-center">
           <p className="text-4xl">🎉</p>
-          <p className="text-xs font-bold tracking-wide text-emerald-700">BUỔI HỌC HOÀN THÀNH</p>
+          <p className="text-xs font-bold tracking-wide text-emerald-700">{reward !== null ? "BUỔI HỌC HOÀN THÀNH" : "XEM TRƯỚC TỔNG KẾT"}</p>
           <h2 className="text-2xl font-extrabold">{day.theme}</h2>
           <div className="rounded-2xl bg-indigo-50 p-4">
-            <p className="text-3xl font-extrabold text-indigo-700">+{reward ?? 0} XP</p>
-            <p className="text-sm text-indigo-800">Tiến độ học và chuỗi ngày được cập nhật tự động.</p>
+            <p className="text-3xl font-extrabold text-indigo-700">{reward !== null ? `+${reward} XP` : "Chưa nhận XP"}</p>
+            <p className="text-sm text-indigo-800">{reward !== null ? "Tiến độ học và chuỗi ngày được cập nhật tự động." : "Hoàn thành các kỹ năng để lưu tiến độ và nhận XP."}</p>
           </div>
           <div className="space-y-2 text-left">
             <p className="text-sm font-bold">Hôm nay bạn đã luyện:</p>
@@ -682,7 +690,7 @@ export function GuidedLesson() {
                 <div key={label} className="flex items-center justify-between rounded-lg bg-emerald-50 p-2 text-emerald-900"><span>{label}</span><b>{score}%</b></div>
               ))}
             </div>
-            <p className="text-sm font-bold text-emerald-800">Mức thông thạo buổi học: {mastery.total}% · Đã đạt {MASTERY_THRESHOLD}% từng kỹ năng</p>
+            <p className="text-sm font-bold text-emerald-800">Mức thông thạo buổi học: {mastery.total}%{reward !== null ? ` · Đã đạt ${MASTERY_THRESHOLD}% từng kỹ năng` : " · Xem trước, chưa ghi nhận hoàn thành"}</p>
           </div>
           {mistakesSaved > 0 ? (
             <div className="rounded-xl bg-amber-50 p-3 text-left text-sm">
@@ -697,10 +705,19 @@ export function GuidedLesson() {
             <Link href="/plan" className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 text-sm font-semibold">Xem lộ trình</Link>
             <Link href="/learn?m=mistakes" className="flex min-h-11 items-center justify-center rounded-xl bg-indigo-50 text-sm font-semibold text-indigo-800">Sổ tay lỗi sai</Link>
           </div>
+          {reward === null && <Button variant="soft" className="w-full" onClick={() => setStep(3)}>Quay lại phần Nói & viết</Button>}
         </Card>
       )}
 
-      {step < 4 && (
+      {step < 4 ? (
+        <div className="space-y-2">
+          <div className="flex gap-2">
+            <Button variant="ghost" className="flex-1" disabled={step === 0} onClick={() => setStep((current) => Math.max(0, current - 1))}>Quay lại</Button>
+            <Button variant="soft" className="flex-1" onClick={() => setStep((current) => Math.min(STEPS.length - 1, current + 1))}>Bỏ qua</Button>
+          </div>
+          <p className="text-center text-xs text-slate-500">Bài hôm nay được lưu trên thiết bị này. <span className="font-semibold">{dayKey()}</span></p>
+        </div>
+      ) : (
         <p className="text-center text-xs text-slate-500">Bài hôm nay được lưu trên thiết bị này. <span className="font-semibold">{dayKey()}</span></p>
       )}
     </div>
